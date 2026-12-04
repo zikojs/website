@@ -10,14 +10,13 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/netlify": "^8.2.7",
-    "@astrojs/starlight": "^0.42.5",
-    "@zikojs/astro": "^0.3.5",
-    "@zikojs/astro-notebook": "^0.5.0",
-    "@zikojs/notebook": "0.14.0",
-    "astro": "^7.3.6",
-    "sharp": "^0.35.5",
-    "starlight-sidebar": "^1.0.0",
-    "starlight-theme-obsidian": "^0.4.1"
+    "@astrojs/netlify": "8.2.12",
+    "@astrojs/starlight": "0.42.10",
+    "@zikojs/astro-notebook": "^0.6.9",
+    "astro": "7.4.10",
+    "extend": "^3.0.2",
+    "sharp": "^0.35.6",
+    "starlight-blog": "^0.30.2",
+    "ziko": "2.0.0-rc.15"
   }
 }

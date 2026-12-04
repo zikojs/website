@@ -1,0 +1,356 @@
+---
+import Icon from './Icon.astro';
+import { processPanels } from './tabs-processor';
+
+interface Props {
+	syncKey?: string;
+}
+
+const { syncKey } = Astro.props;
+
+// Some tab functionality has to be co-ordinated across multiple instances for each page. To do
+// this, we keep track of page-level state in symbol-keyed variables in `Astro.locals`, which is a
+// fresh object for each new page. The keys are not typed globally to avoid Starlight users
+// getting autocomplete for them and using symbols reduces the risk of potential clashes with
+// user-defined variables.
+//
+// We store data for:
+//
+// - The number of tabs rendered on the current page, so that each set can have unique IDs.
+//
+// - Synced tabs, which are persisted across pages using `localStorage`. The script used to restore
+// the active tab for a given sync key has a few requirements:
+//   - The script should only be included when at least one set of synced tabs is present on the page.
+//   - The script should be inlined to avoid a flash of invalid active tab.
+//   - The script should only be included once per page.
+//
+//   The restore script defines a custom element `starlight-tabs-restore` that will be included in
+//   each set of synced tabs to restore the active tab based on the persisted value using the
+//   `connectedCallback` lifecycle method. To ensure this callback can access all tabs and panels for
+//   the current set of tabs, the script should be rendered before the tabs themselves.
+
+const didRenderSyncedTabsRestoreScriptSymbol = Symbol.for(
+	'starlight:did-render-synced-tabs-restore-script'
+);
+const tabInstanceCountSymbol = Symbol.for('starlight:tab-instance-count');
+
+const locals = Astro.locals as App.Locals & {
+	[didRenderSyncedTabsRestoreScriptSymbol]?: boolean;
+	[tabInstanceCountSymbol]?: number;
+};
+
+const isSynced = syncKey !== undefined;
+const shouldRenderSyncedTabsRestoreScript =
+	isSynced && locals[didRenderSyncedTabsRestoreScriptSymbol] !== true;
+
+if (isSynced) {
+	locals[didRenderSyncedTabsRestoreScriptSymbol] = true;
+}
+
+locals[tabInstanceCountSymbol] ??= 0;
+const tabInstanceCount = locals[tabInstanceCountSymbol]++;
+
+const panelHtml = await Astro.slots.render('default');
+const { html, panels } = processPanels(panelHtml, tabInstanceCount);
+---
+
+{/* Inlined to avoid a flash of invalid active tab. */}
+{shouldRenderSyncedTabsRestoreScript && <script is:inline>
+	(() => {
+		class StarlightTabsRestore extends HTMLElement {
+			connectedCallback() {
+				const starlightTabs = this.closest('starlight-tabs');
+				if (!(starlightTabs instanceof HTMLElement) || typeof localStorage === 'undefined') return;
+				const syncKey = starlightTabs.dataset.syncKey;
+				if (!syncKey) return;
+				const label = localStorage.getItem(`starlight-synced-tabs__${syncKey}`);
+				if (!label) return;
+				const tabs = [...starlightTabs?.querySelectorAll('[role="tab"]')];
+				const tabIndexToRestore = tabs.findIndex(
+					(tab) => tab instanceof HTMLAnchorElement && tab.textContent?.trim() === label
+				);
+				const panels = starlightTabs?.querySelectorAll(':scope > [role="tabpanel"]');
+				const newTab = tabs[tabIndexToRestore];
+				const newPanel = panels[tabIndexToRestore];
+				if (tabIndexToRestore < 1 || !newTab || !newPanel) return;
+				tabs[0]?.setAttribute('aria-selected', 'false');
+				tabs[0]?.setAttribute('tabindex', '-1');
+				panels?.[0]?.setAttribute('hidden', 'true');
+				newTab.removeAttribute('tabindex');
+				newTab.setAttribute('aria-selected', 'true');
+				newPanel.removeAttribute('hidden');
+			}
+		}
+		customElements.define('starlight-tabs-restore', StarlightTabsRestore);
+	})();
+</script>}
+<h1> Hello from overrides</h1>
+<starlight-tabs data-sync-key={syncKey}>
+	{panels && <div class="tablist-wrapper not-content">
+		<ul role="tablist">
+			{panels.map(({ icon, label, panelId, tabId }, idx) => <li role="presentation" class="tab">
+				<a
+					role="tab"
+					href={'#' + panelId}
+					id={tabId}
+					aria-selected={idx === 0 ? 'true' : 'false'}
+					tabindex={idx !== 0 ? -1 : 0}
+				>
+					{icon && <Icon name={icon} />}
+					{label}
+				</a>
+			</li>)}
+		</ul>
+	</div>}
+	<Fragment set:html={html} />
+	{isSynced && <starlight-tabs-restore />}
+</starlight-tabs>
+
+<style>
+	@layer starlight.components {
+		starlight-tabs {
+			display: block;
+		}
+
+		.tablist-wrapper {
+			overflow-x: auto;
+		}
+
+		[role='tablist'] {
+			display: flex;
+			list-style: none;
+			border-bottom: 2px solid var(--sl-color-gray-5);
+			padding: 0;
+		}
+
+		.tab {
+			display: flex;
+		}
+		.tab > [role='tab'] {
+			--sl-tab-color-border: var(--sl-color-gray-5);
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			line-height: var(--sl-line-height-headings);
+			padding: 0.275rem 1.25rem;
+			text-decoration: none;
+			box-shadow: 0 2px 0 var(--sl-tab-color-border);
+			color: var(--sl-color-gray-3);
+			outline-offset: var(--sl-outline-offset-inside);
+			overflow-wrap: initial;
+		}
+		.tab [role='tab'][aria-selected='true'] {
+			--sl-tab-color-border: var(--sl-color-text-accent);
+			color: var(--sl-color-white);
+			font-weight: 600;
+		}
+
+		.tablist-wrapper ~ :global([role='tabpanel']) {
+			margin-top: 1rem;
+		}
+	}
+</style>
+
+<script>
+
+import { useSearchParams } from 'ziko/hooks';
+
+console.log(1)
+
+class StarlightTabs extends HTMLElement {
+  static #syncedTabs = new Map<string, StarlightTabs[]>();
+
+  tabs: HTMLAnchorElement[];
+  panels: HTMLElement[];
+
+  #syncKey?: string;
+  #queryParam?: string;
+  #setParams?: ReturnType<typeof useSearchParams>[0];
+  #unwatchParams?: () => void;
+
+  #storageKeyPrefix = 'starlight-synced-tabs__';
+
+  constructor() {
+    super();
+
+    const tablist = this.querySelector<HTMLUListElement>('[role="tablist"]')!;
+
+    this.tabs = [...tablist.querySelectorAll<HTMLAnchorElement>('[role="tab"]')];
+    this.panels = [...this.querySelectorAll<HTMLElement>(':scope > [role="tabpanel"]')];
+
+    this.#syncKey = this.dataset.syncKey;
+    this.#queryParam = this.dataset.queryParam;
+
+    if (this.#syncKey) {
+      const syncedTabs = StarlightTabs.#syncedTabs.get(this.#syncKey) ?? [];
+      syncedTabs.push(this);
+      StarlightTabs.#syncedTabs.set(this.#syncKey, syncedTabs);
+    }
+
+    if (this.#queryParam) {
+      const [setParams, watchParams] = useSearchParams();
+
+      this.#setParams = setParams;
+
+      // Restore the initial selection from the URL.
+      const value = new URLSearchParams(location.search).get(this.#queryParam);
+      const index = this.#findTab(value);
+
+      if (index !== -1) {
+        this.switchTab(this.tabs[index], index, false);
+      }
+
+      // Observe changes, including changes made by other tab groups.
+      this.#unwatchParams = watchParams(params => {
+        const index = this.#findTab(params[this.#queryParam!]);
+
+        this.switchTab(
+          this.tabs[index === -1 ? 0 : index],
+          index === -1 ? 0 : index,
+          false
+        );
+      });
+    }
+
+    this.tabs.forEach((tab, i) => {
+      // Handle clicks.
+      tab.addEventListener('click', e => {
+        e.preventDefault();
+
+        const currentTab = tablist.querySelector('[aria-selected="true"]');
+
+        if (e.currentTarget !== currentTab) {
+          this.switchTab(e.currentTarget as HTMLAnchorElement, i);
+        }
+      });
+
+      // Handle keyboard navigation.
+      tab.addEventListener('keydown', e => {
+        const index = this.tabs.indexOf(e.currentTarget as HTMLAnchorElement);
+
+        const nextIndex =
+          e.key === 'ArrowLeft' ? index - 1 :
+          e.key === 'ArrowRight' ? index + 1 :
+          e.key === 'Home' ? 0 :
+          e.key === 'End' ? this.tabs.length - 1 :
+          null;
+
+        if (nextIndex === null || !this.tabs[nextIndex]) return;
+
+        e.preventDefault();
+        this.switchTab(this.tabs[nextIndex], nextIndex);
+      });
+    });
+  }
+
+  #findTab(value: unknown) {
+    if (typeof value !== 'string') return -1;
+
+    return this.tabs.findIndex(
+      tab => StarlightTabs.#getTabLabel(tab) === value
+    );
+  }
+
+  switchTab(
+    newTab: HTMLAnchorElement | null | undefined,
+    index: number,
+    shouldSync = true
+  ) {
+    if (!newTab) return;
+
+    const previousTabsOffset = shouldSync
+      ? this.getBoundingClientRect().top
+      : 0;
+
+    this.tabs.forEach(tab => {
+      tab.setAttribute('aria-selected', 'false');
+      tab.setAttribute('tabindex', '-1');
+    });
+
+    this.panels.forEach(panel => {
+      panel.hidden = true;
+    });
+
+    const newPanel = this.panels[index];
+
+    if (newPanel) newPanel.hidden = false;
+
+    newTab.removeAttribute('tabindex');
+    newTab.setAttribute('aria-selected', 'true');
+
+    if (shouldSync) {
+      newTab.focus();
+
+      // Update only this tab group's query parameter.
+      if (this.#queryParam && this.#setParams) {
+        this.#setParams({
+          [this.#queryParam]: StarlightTabs.#getTabLabel(newTab)
+        });
+      }
+
+      StarlightTabs.#syncTabs(this, newTab);
+
+      window.scrollTo({
+        top: window.scrollY +
+          (this.getBoundingClientRect().top - previousTabsOffset),
+        behavior: 'instant'
+      });
+    }
+  }
+
+  disconnectedCallback() {
+    this.#unwatchParams?.();
+
+    if (this.#syncKey) {
+      const instances = StarlightTabs.#syncedTabs.get(this.#syncKey);
+
+      if (instances) {
+        const remaining = instances.filter(instance => instance !== this);
+
+        if (remaining.length) {
+          StarlightTabs.#syncedTabs.set(this.#syncKey, remaining);
+        } else {
+          StarlightTabs.#syncedTabs.delete(this.#syncKey);
+        }
+      }
+    }
+  }
+
+  #persistSyncedTabs(label: string) {
+    if (!this.#syncKey || typeof localStorage === 'undefined') return;
+
+    localStorage.setItem(this.#storageKeyPrefix + this.#syncKey, label);
+  }
+
+  static #syncTabs(emitter: StarlightTabs, newTab: HTMLAnchorElement) {
+    const syncKey = emitter.#syncKey;
+    const label = StarlightTabs.#getTabLabel(newTab);
+
+    if (!syncKey || !label) return;
+
+    const syncedTabs = StarlightTabs.#syncedTabs.get(syncKey);
+
+    if (!syncedTabs) return;
+
+    for (const receiver of syncedTabs) {
+      if (receiver === emitter) continue;
+
+      const index = receiver.tabs.findIndex(
+        tab => StarlightTabs.#getTabLabel(tab) === label
+      );
+
+      if (index !== -1) {
+        receiver.switchTab(receiver.tabs[index], index, false);
+      }
+    }
+
+    emitter.#persistSyncedTabs(label);
+  }
+
+  static #getTabLabel(tab: HTMLAnchorElement) {
+    return tab.textContent?.trim();
+  }
+}
+
+customElements.define('starlight-tabs', StarlightTabs);
+</script>

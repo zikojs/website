@@ -1,10 +1,11 @@
 // @ts-nocheck
 
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import starlight from "@astrojs/starlight";
 import netlify from "@astrojs/netlify";
+// import starlightHeadingBadges from 'starlight-heading-badges'
 
-import { createSidebar } from "starlight-sidebar";
+// import { createSidebar } from "starlight-sidebar";
 
 import {
   ReferenceTranslations,
@@ -13,30 +14,34 @@ import {
 import { Locales } from "@/i18n/locals";
 
 
-import zikojs from "@zikojs/astro";
+// import zikojs from "@zikojs/astro";
 
 
 export default defineConfig({
-  // vite: {
-  //   resolve: {
-  //     noExternal: ['@zikojs/astro-notebook','@zikojs/notebook', '@zikojs/console'],
-  //   },
-  // },
   vite: {
     optimizeDeps: {
-      include: ["debug", "extend"],
+      include: [
+        '@zikojs/astro-notebook > debug', 
+        '@zikojs/astro-notebook > extend'
+      ],
     },
   },
   integrations: [
-    zikojs(),
+    // zikojs(),
     starlight({
     title: "ZikoJS",
+    components: {
+        Tabs: './src/components/Tabs.astro',
+      },
     editLink: {
       baseUrl: "https://github.com/zikojs/ziko/edit/main/docs/",
     },
     locales: Locales,
     plugins: [],
-    customCss: ["./src/styles/custom.css"],
+    customCss: [
+      "./src/styles/custom.css",
+      "./src/styles/theme.css"
+    ],
     social: [
       {
         icon: "github",
@@ -55,8 +60,45 @@ export default defineConfig({
           },
         ],
       },
-      createSidebar(ReferenceTranslations),
+      // createSidebar(ReferenceTranslations),
     ],
-  })],
+  }),
+  // starlightHeadingBadges()
+],
+// fonts: [
+//     {
+//       name: "Bricolage Grotesque",
+//       cssVariable: "--font-bricolage",
+//       provider: fontProviders.google(),
+//       weights: ["600 800"],
+//       styles: ["normal"],
+//       subsets: ["latin"],
+//       fallbacks: ["system-ui", "sans-serif"],
+//       options: {
+//         experimental: {
+//           variableAxis: { opsz: ["96"], wdth: [["75", "100"]] },
+//         },
+//       },
+//     },
+//     {
+//       name: "Hanken Grotesk",
+//       cssVariable: "--font-hanken",
+//       provider: fontProviders.google(),
+//       weights: ["400 700"],
+//       styles: ["normal"],
+//       subsets: ["latin"],
+//       fallbacks: ["system-ui", "sans-serif"],
+//     },
+//     {
+//       name: "JetBrains Mono",
+//       cssVariable: "--font-jetbrains",
+//       provider: fontProviders.google(),
+//       weights: ["400 700"],
+//       styles: ["normal"],
+//       subsets: ["latin"],
+//       fallbacks: ["ui-monospace", "monospace"],
+//     },
+//   ],
+
   // adapter: netlify(),
 });

@@ -1,4 +1,4 @@
-:root {
+/* :root {
   --sl-content-width: 50rem;
   --sl-text-5xl: 3.5rem;
 }
@@ -38,7 +38,7 @@ em{
 
 /* Scroll */
 
-*{
+/* *{
   scrollbar-width:auto;
   scrollbar-color: var(--slsg-node-color-8) transparent;
-}
+} */
