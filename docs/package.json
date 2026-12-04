@@ -12,7 +12,7 @@
   "dependencies": {
     "@astrojs/netlify": "8.2.12",
     "@astrojs/starlight": "0.42.10",
-    "@zikojs/astro-notebook": "^0.6.9",
+    "@zikojs/astro-notebook": "0.6.11",
     "astro": "7.4.10",
     "extend": "^3.0.2",
     "sharp": "^0.35.6",

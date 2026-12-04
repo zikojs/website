@@ -3,3 +3,6 @@ packages:
 allowBuilds:
   esbuild: false
   sharp: false
+minimumReleaseAgeExclude:
+  - '@zikojs/astro-notebook@0.6.11'
+  - '@zikojs/notebook@0.16.2'

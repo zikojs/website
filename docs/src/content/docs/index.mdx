@@ -3,7 +3,7 @@ title: Welcome to Zikojs
 description: .
 template: splash # Remove or comment out this line to display the site sidebar on this page.
 hero:
-  tagline: hi
+  # tagline: hi
   # image:
   #   file: ../../assets/logo-200.svg
   actions:
@@ -22,7 +22,22 @@ import { Notebook } from '@zikojs/astro-notebook';
 <Notebook
   cells = {[
     {
-      code : `console.log('Hello world')`
+      code : `import { tags } from 'ziko/dom'
+import { useState } from 'ziko/hooks'
+const [count, setCount] = useState(0)
+const {button, section} = tags
+section(
+  button('Increment').on({ click : () => setCount(c => c+1)}),
+  button(count).on({ click : () => setCount(0)}),
+  button('Decrement').on({ click : () => setCount(c => c-1)}),
+)
+.forEach(
+  item => item.style({
+    minWidth : '70px',
+    cursor : 'pointer',
+    margin : '0 2px'
+  })
+)`
     }
   ]}
   showHeader = {false}
