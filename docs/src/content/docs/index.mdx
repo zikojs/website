@@ -15,6 +15,7 @@ hero:
       icon: external
       variant: minimal
 prerender : false
+editUrl : false
 ---
 
 import { Notebook } from '@zikojs/astro-notebook';
@@ -27,9 +28,9 @@ import { useState } from 'ziko/hooks'
 const [count, setCount] = useState(0)
 const {button, section} = tags
 section(
-  button('Increment').on({ click : () => setCount(c => c+1)}),
-  button(count).on({ click : () => setCount(0)}),
-  button('Decrement').on({ click : () => setCount(c => c-1)}),
+    button('Increment').on({ click : () => setCount(c => c+1)}),
+    button(count).on({ click : () => setCount(0)}),
+    button('Decrement').on({ click : () => setCount(c => c-1)}),
 )
 .forEach(
   item => item.style({
