@@ -60,6 +60,16 @@ export default defineConfig({
           },
         ],
       },
+      {
+        label: "Reference",
+        items: [
+          {
+            autogenerate: {
+              directory: "reference",
+            },
+          },
+        ],
+      },
       // createSidebar(ReferenceTranslations),
     ],
   }),

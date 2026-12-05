@@ -1,44 +1,108 @@
 ---
-title: Welcome to Zikojs
-description: .
+title: Welcome to ZikoJS
+description: A lightweight, reactive JavaScript ecosystem for building user interfaces directly with the DOM.
 hero:
-  # tagline: hi
+  tagline: Beyond minimalism. Build reactive interfaces with the DOM.
   image:
     file: ../../assets/logo-200.svg
+    alt: ZikoJS logo
   actions:
-    - text: Guides
+    - text: Get Started
       link: guides/reactivity/
       icon: right-arrow
-    - text: Github
+    - text: GitHub
       link: https://github.com/zikojs/ziko
       icon: external
       variant: minimal
-prerender : false
-editUrl : false
+prerender: false
+editUrl: false
+tableOfContents: false
 ---
 
 import { Notebook } from '@zikojs/astro-notebook';
+import { LinkCard } from '@astrojs/starlight/components';
+
+# Build interfaces. Keep control.
+
+ZikoJS is a lightweight JavaScript ecosystem built around direct DOM manipulation, reactive programming, and composable utilities.
+
+No virtual DOM. No unnecessary abstractions. Just JavaScript, the DOM, and the tools to build scalable applications.
 
 <Notebook
-  cells = {[
+  cells={[
     {
-      code : `import { tags } from 'ziko/dom'
+      code: `import { tags } from 'ziko/dom'
 import { useState } from 'ziko/hooks'
+
 const [count, setCount] = useState(0)
-const {button, section} = tags
+const { button, section } = tags
+
 section(
-    button('Increment').on({ click : () => setCount(c => c+1)}),
-    button(count).on({ click : () => setCount(0)}),
-    button('Decrement').on({ click : () => setCount(c => c-1)}),
-)
-.forEach(
-  item => item.style({
-    minWidth : '70px',
-    cursor : 'pointer',
-    margin : '0 2px'
+  button('Increment').on({
+    click: () => setCount(c => c + 1)
+  }),
+  button(count).on({
+    click: () => setCount(0)
+  }),
+  button('Decrement').on({
+    click: () => setCount(c => c - 1)
   })
-)`
+)
+.forEach(item => item.style({
+  minWidth: '90px',
+  cursor: 'pointer',
+  margin: '0 2px'
+}))`
     }
   ]}
-  showHeader = {false}
+  showHeader={false}
 />
+
+## Why ZikoJS?
+
+- **Direct DOM:** Build interfaces using native DOM elements without a virtual DOM.
+- **Reactivity:** Create reactive applications with simple, composable state primitives.
+- **Composable:** Organize your application with reusable components, hooks, and utilities.
+- **Extensible:** Integrate with existing frameworks, libraries, and development tools.
+- **Lightweight:** Keep your applications simple with a core that has zero runtime dependencies.
+
+## Explore the ecosystem
+
+ZikoJS is more than a UI library. It is an ecosystem of tools and integrations designed to work together.
+
+<LinkCard
+  title="ZikoJS Core"
+  description="The foundation: DOM utilities, reactive primitives, components, and JavaScript helpers."
+  href="https://github.com/zikojs/ziko"
+/>
+<LinkCard
+  title="ZikoJS Server"
+  description="Build server-side applications with routing and rendering capabilities."
+  href="https://github.com/zikojs/server"
+/>
+<LinkCard
+  title="ZikoJS MDX"
+  description="Bring MDX and component-driven content into the ZikoJS ecosystem."
+  href="https://github.com/zikojs/mdx"
+/>
+<LinkCard
+  title="ZikoJS Rehype"
+  description="Extend unified and rehype pipelines with ZikoJS ecosystem integrations."
+  href="https://github.com/zikojs/rehype"
+/>
+
+## Research & ideas
+
+Explore the concepts and ideas behind the ecosystem, including Extended Array Programming.
+
+<LinkCard
+  title="Extended Array Programming"
+  description="A functional approach to transforming nested data structures while preserving their structure and types."
+  href="https://zenodo.org/records/24651995"
+/>
+
+## Get started
+
+Ready to build something?
+
+Start with the guides, explore the ecosystem, and build your next application with ZikoJS.
