@@ -1,0 +1,125 @@
+---
+title: Concepts | Extended Array Programming
+description: Discover Extended Array Programming (EAP), a functional approach to transforming nested data structures in ZikoJS.
+sidebar:
+    label: Extended Array Programming
+---
+
+**Extended Array Programming (EAP)** is a programming approach introduced in the ZikoJS ecosystem that extends the familiar concept of array transformations to deeply nested and heterogeneous data structures.
+
+Traditional array methods such as `map`, `filter`, and `reduce` operate primarily on individual collections. However, real-world data structures often contain multiple levels of nesting and different data types, making recursive transformations more complex.
+
+EAP addresses this limitation by providing a unified approach to applying transformations across nested structures while preserving their organization and structure.
+
+## The Core Idea
+
+The central idea behind Extended Array Programming is to generalize element-wise operations beyond flat arrays.
+
+Consider the following structure:
+
+```js
+const data = [
+    1,
+    2,
+    [3, 4],
+    {
+        x: 5,
+        y: [6, 7]
+    }
+];
+```
+
+Applying a transformation recursively across this structure should not require manually traversing every nested level.
+
+With EAP, a transformation can be expressed once and applied throughout the structure.
+
+```js
+import { mapfun } from 'ziko/math';
+
+const double = (...values) => mapfun(
+    x => x * 2,
+    ...values
+);
+
+const result = double(data);
+```
+
+The transformation is applied recursively while preserving the structure of the input.
+
+## Beyond Traditional Array Programming
+
+EAP extends the scope of conventional array-oriented operations.
+
+| Traditional Array Programming | Extended Array Programming |
+|---|---|
+| Primarily operates on flat collections | Handles nested structures |
+| Often requires explicit recursive traversal | Provides recursive transformations |
+| Focuses on array elements | Can operate across heterogeneous structures |
+| May require type-specific handling | Provides a unified transformation interface |
+
+## Functional Foundations
+
+EAP builds upon concepts from functional programming:
+
+- **Higher-order functions:** Transformations are expressed as functions that can be passed as arguments.
+- **Recursion:** Nested structures are traversed recursively.
+- **Immutability:** Transformations can produce new structures without modifying the original input.
+- **Composition:** Operations can be combined to build more complex transformations.
+
+These principles make EAP suitable for mathematical operations, data processing, and transformations involving complex structures.
+
+## EAP in ZikoJS
+
+ZikoJS incorporates EAP through utilities such as `mapfun`, available from `ziko/math`.
+
+For example, mathematical functions can be extended to operate on nested data structures:
+
+```js
+import { cos } from 'numz/ufunc';
+
+console.log(
+    cos(
+        0,
+        Math.PI / 2,
+        [Math.PI, Math.PI * 2],
+        {
+            x: Math.PI / 4,
+            y: [Math.PI / 3, Math.PI / 6]
+        }
+    )
+);
+```
+
+Instead of manually mapping the cosine function over every nested collection, the operation is applied through the extended transformation mechanism.
+
+### EAP and Reactivity
+
+EAP also has applications beyond mathematical computation.
+
+In ZikoJS, the `useReactive` hook builds upon Extended Array Programming principles, extending the idea of operating on nested structures into reactive data transformations.
+
+This demonstrates how EAP can serve as a foundation for higher-level abstractions within the ZikoJS ecosystem.
+
+## Applications
+
+Extended Array Programming can be useful in several domains:
+
+- **Mathematical computing:** Applying mathematical functions to nested numerical data.
+- **Data processing:** Transforming complex and heterogeneous data structures.
+- **Reactive programming:** Building abstractions that operate on structured reactive data.
+- **Scientific computing:** Processing multidimensional and nested datasets.
+- **Functional programming:** Simplifying recursive transformations through reusable higher-order functions.
+
+## Further Reading
+
+For a more formal treatment of the paradigm, its underlying principles, and implementation examples across programming languages, see:
+
+**Extended Array Programming: A Functional Approach to Transforming Nested Datastructures.**
+
+import { LinkCard } from '@astrojs/starlight/components'
+
+<LinkCard
+  title="Read the EAP paper"
+  description="A functional approach to transforming nested data structures while preserving their structure and types."
+  href="https://zenodo.org/records/24651995"
+/>

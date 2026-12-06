@@ -60,6 +60,16 @@ export default defineConfig({
           },
         ],
       },
+       {
+        label: "Concepts",
+        items: [
+          {
+            autogenerate: {
+              directory: "concepts",
+            },
+          },
+        ],
+      },
       {
         label: "Reference",
         items: [
