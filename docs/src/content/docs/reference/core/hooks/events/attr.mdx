@@ -1,0 +1,107 @@
+---
+title: attr
+description: Observe DOM attribute changes with the attrupdate custom event.
+sidebar : 
+    label : attr
+---
+
+The `attr` event utility allows you to observe attribute changes on DOM elements.
+
+It uses `MutationObserver` internally and dispatches an `attrupdate` event whenever an attribute changes.
+
+## AttrUpdateEvent
+
+A custom event dispatched when an observed attribute changes.
+
+### Properties
+
+| Property | Type | Description |
+|---|---|---|
+| `name` | `string` | Name of the updated attribute. |
+| `oldValue` | `string \| null` | Previous attribute value. |
+| `newValue` | `string \| null` | Current attribute value. |
+
+The event bubbles through the DOM.
+
+## registerAttrUpdateEvent
+
+Registers attribute observation on a DOM element.
+
+```ts
+function registerAttrUpdateEvent(element: Element): () => void
+```
+
+**Parameters**
+
+- `element`: The DOM element to observe.
+
+**Returns**
+
+A cleanup function that disconnects the observer.
+
+## Usage with native DOM
+
+```js
+import { registerAttrUpdateEvent } from 'ziko/hooks/events/attr'
+
+const element = document.querySelector('#app')
+
+const destroy = registerAttrUpdateEvent(element)
+
+element.addEventListener('attrupdate', event => {
+  console.log('Attribute:', event.name)
+  console.log('Previous value:', event.oldValue)
+  console.log('Current value:', event.newValue)
+})
+
+element.setAttribute('data-theme', 'dark')
+
+// Stop observing
+destroy()
+```
+
+## Usage with ZikoJS
+
+ZikoJS UIElements automatically register attribute-change observation. You can listen for `attrupdate` directly using `.on()`.
+
+### Interactive example
+
+Click the button to change the element's attribute and observe the resulting event.
+
+import { Notebook } from '@zikojs/astro-notebook'
+
+<Notebook
+  cells={[
+    {
+      code: `import { tags } from 'ziko/dom'
+
+const { div, p, button } = tags
+
+const output = p('Waiting for attribute changes...')
+
+const box = div('Observed element')
+  .setAttr('data-state', 'ready')
+
+box.on('attrupdate', event => {
+  output.setText(\`\${event.name}: \${event.oldValue} → \${event.newValue}\`)
+})
+
+let state = 'ready'
+
+const changeButton = button('Change attribute')
+  .on('click', () => {
+    state = state === 'ready' ? 'active' : 'ready'
+    box.setAttr('data-state', state)
+  })
+
+div(box, changeButton, output)`
+    }
+  ]}
+/>
+
+The example uses `.setAttr()` to update an attribute and `.on('attrupdate', ...)` to listen for changes.
+
+## See also
+
+- [MutationObserver](https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver)
+- [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)

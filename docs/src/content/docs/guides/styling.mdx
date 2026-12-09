@@ -1,6 +1,102 @@
 ---
-title: Zikojs 
-description: Styling ways in zikojs
-sidebar:
-    label : styling
+title: Concepts | Styling in ZikoJS
+description: Learn how to style ZikoJS UI elements using style objects and CSS.
+sidebar : 
+    label : Styling
 ---
+
+# Styling in ZikoJS
+
+ZikoJS provides a straightforward way to style UI elements using JavaScript style objects and standard CSS.
+
+Since ZikoJS works directly with DOM elements, you can combine its styling API with the browser's native styling capabilities.
+
+## Styling UI elements
+
+The `.style()` method allows you to apply styles directly to a UI element.
+
+```js
+import { tags } from 'ziko/dom'
+
+const card = tags.div(
+  tags.h2('Hello ZikoJS'),
+  tags.p('A styled UI element.')
+)
+
+card.style({
+  padding: '20px',
+  background: '#f5f5f5',
+  color: '#222222',
+  borderRadius: '12px'
+})
+```
+
+Styles are provided as a JavaScript object, using CSS property names in camelCase where necessary.
+
+You can also provide styles when creating an element:
+
+```js
+const card = tags.div({
+  style: {
+    padding: '20px',
+    background: '#f5f5f5',
+    borderRadius: '12px'
+  }
+}, 'Hello ZikoJS')
+```
+
+## Using CSS
+
+You are not limited to inline styles. You can use regular CSS stylesheets alongside ZikoJS.
+
+```css
+.card {
+  padding: 20px;
+  border-radius: 12px;
+  background: #f5f5f5;
+  color: #222;
+}
+```
+
+This allows you to keep larger styling rules separate from your UI construction.
+
+## Dynamic styling
+
+Because styles are defined in JavaScript, you can use variables to customize them:
+
+```js
+const primary = '#3498db'
+
+const button = tags.button('Click me').style({
+  background: primary,
+  color: '#ffffff',
+  padding: '10px 16px'
+})
+```
+
+This makes it easy to reuse styling values across components.
+
+## Beyond element styles
+
+ZikoJS also provides APIs for more advanced styling workflows:
+
+- `useCssVars` for managing CSS custom properties.
+- `useTheme` for switching between predefined themes.
+- `createStyleSheet` for dynamically managing CSS stylesheets.
+
+These APIs can be combined with ordinary element styling to build reusable and adaptable interfaces.
+
+## Best practices
+
+- Use `.style()` for simple, element-specific styling.
+- Prefer CSS classes and stylesheets for reusable or complex rules.
+- Keep shared visual values in variables or design tokens.
+- Use CSS custom properties when styles need to adapt across components.
+
+## See also
+
+- [UIElement](./ui-element/)
+- [Theming in ZikoJS](./theming/)
+- [useCssVars](../api/hooks/use-css-vars/)
+- [useTheme](../api/hooks/use-theme/)
+- [createStyleSheet](../api/hooks/create-style-sheet/)

@@ -1,6 +1,105 @@
 ---
-title: Zikojs 
-description: Reactivity
-sidebar:
-    label : reactivity
+title: Concepts | Reactivity in ZikoJS
+description: Understand reactive state, derived values, and side effects in ZikoJS.
+sidebar :
+    label : Reactivity
 ---
+
+# Reactivity in ZikoJS
+
+Reactivity allows an interface to respond automatically to changes in data.
+
+In ZikoJS, reactivity is built around observable state and direct DOM updates. Instead of relying on a Virtual DOM or component re-rendering, reactive values can be connected directly to UI elements.
+
+## Reactive state
+
+The `useState` hook provides a simple way to create and update state.
+
+```js
+import { useState } from 'ziko/hooks'
+
+const [count, setCount] = useState(0)
+
+setCount(10)
+setCount(value => value + 1)
+```
+
+When the state changes, subscribed UI elements are notified and updated accordingly.
+
+For example, a state getter can be passed directly to a UI element:
+
+```js
+import { tags } from 'ziko/dom'
+import { useState } from 'ziko/hooks'
+
+const [count, setCount] = useState(0)
+
+const app = tags.div(
+  tags.p(count),
+  tags.button('Increment').on('click', () => {
+    setCount(value => value + 1)
+  })
+)
+```
+
+The displayed value updates whenever the state changes.
+
+## Derived state
+
+Sometimes a value depends on other reactive values. Instead of managing it manually, ZikoJS provides `useDerived`.
+
+```js
+import { useState, useDerived } from 'ziko/hooks'
+
+const [price, setPrice] = useState(100)
+const [quantity, setQuantity] = useState(2)
+
+const [total] = useDerived(
+  (price, quantity) => price * quantity,
+  [price, quantity]
+)
+```
+
+The derived value is recalculated when its source states change.
+
+This helps keep related values synchronized without manually updating them.
+
+## Side effects
+
+The `useEffect` hook allows you to perform side effects in response to reactive state changes.
+
+It is useful for operations such as updating external resources, synchronizing data, or interacting with browser APIs.
+
+## Extended Array Programming
+
+ZikoJS also provides `useReactive`, which is built on top of **Extended Array Programming (EAP)**.
+
+EAP provides a functional approach to transforming nested data structures. This makes it possible to work with more complex reactive data beyond simple scalar values.
+
+## The reactivity model
+
+The main reactive primitives serve different purposes:
+
+| API | Purpose |
+|---|---|
+| `useState` | Create and update reactive state. |
+| `useDerived` | Compute values from reactive sources. |
+| `useEffect` | Perform side effects in response to changes. |
+| `useReactive` | Work with reactive data using EAP. |
+
+Together, these APIs provide a composable reactivity model that works directly with the DOM.
+
+## Best practices
+
+- Use `useState` for values that change over time.
+- Use `useDerived` for values calculated from other states.
+- Use `useEffect` for side effects rather than derived calculations.
+- Use `useReactive` when working with nested or structured reactive data.
+
+## See also
+
+- [useState](../api/hooks/use-state/)
+- [useDerived](../api/hooks/use-derived/)
+- [useEffect](../api/hooks/use-effect/)
+- [useReactive](../api/hooks/use-reactive/)
+- [Extended Array Programming](../../concepts/extended-array-programming/)

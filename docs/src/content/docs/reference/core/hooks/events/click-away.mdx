@@ -1,0 +1,110 @@
+---
+title: click-away
+description: Detect clicks outside an element with the clickaway custom event.
+sidebar : 
+    label : click-away
+draft : true
+---
+
+The `click-away` event allows you to detect clicks that occur outside a specific element.
+
+It is useful for implementing dropdowns, popovers, menus, and dismissible panels.
+
+## ClickAwayEvent
+
+A custom event dispatched when a click occurs outside the registered element.
+
+### Properties
+
+| Property | Type | Description |
+|---|---|---|
+| `originalEvent` | `Event` | The original click event. |
+| `targetElement` | `Element` | The element being observed. |
+
+The event name is `clickaway`. It bubbles and is cancelable.
+
+## registerClickAwayEvent
+
+Registers click-away observation on an element.
+
+```ts
+function registerClickAwayEvent(element: Element): (() => void) | undefined
+```
+
+**Parameters**
+
+- `element`: The DOM element to observe.
+
+**Returns**
+
+A cleanup function that removes the document click listener. If `document` is unavailable, the function returns `undefined`.
+
+## Usage with native DOM
+
+```js
+import { registerClickAwayEvent } from 'ziko/hooks/events/click-away'
+
+const element = document.querySelector('#menu')
+
+const destroy = registerClickAwayEvent(element)
+
+element.addEventListener('clickaway', event => {
+  console.log('Clicked outside:', event.originalEvent.target)
+})
+
+// Stop observing
+destroy?.()
+```
+
+## Usage with ZikoJS
+
+ZikoJS `UIElement` automatically registers the click-away event. Listen for it directly with `.on('clickaway', callback)`.
+
+### Interactive example
+
+Click outside the panel to increase the counter.
+
+import { Notebook } from '@zikojs/astro-notebook'
+
+<Notebook
+  cells={[
+    {
+      code: `import { tags } from 'ziko/dom'
+import { useState } from 'ziko/hooks'
+
+const { div, p, button } = tags
+const [count, setCount] = useState(0)
+
+const panel = div(
+  p('Click outside this panel.'),
+  p('Outside clicks: ', count)
+).style({
+  padding: '20px',
+  background: '#ffffff',
+  color: '#222222',
+  border: '1px solid #dddddd',
+  borderRadius: '8px'
+})
+
+panel.on('clickaway', () => setCount(count + 1))
+
+const app = div(
+  panel,
+  button('Outside button')
+).style({
+  padding: '20px',
+  background: '#f3f4f6',
+  borderRadius: '8px'
+})
+
+app.mount(document.body)`
+    }
+  ]}
+/>
+
+The event is dispatched on the observed element, not on the element that received the outside click.
+
+## See also
+
+- [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)
+- [Element.contains()](https://developer.mozilla.org/en-US/docs/Web/API/Node/contains)

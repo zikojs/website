@@ -1,0 +1,147 @@
+---
+title: Concepts | Responsive Design
+description: Learn how to build responsive interfaces in ZikoJS using CSS media queries and useMediaQuery.
+---
+
+# Responsive Design in ZikoJS
+
+Responsive design allows an interface to adapt to different screen sizes and devices.
+
+ZikoJS supports responsive design through standard CSS media queries and the `useMediaQuery` hook.
+
+## CSS media queries
+
+You can use regular CSS media queries to adapt your styles to different screen sizes.
+
+```css
+.container {
+  display: flex;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    flex-direction: column;
+  }
+}
+```
+
+This keeps responsive styling within CSS while allowing your ZikoJS elements to use the same classes.
+
+## Using useMediaQuery
+
+When responsive behavior needs to be handled in JavaScript, ZikoJS provides `useMediaQuery`.
+
+```js
+import { useMediaQuery } from 'ziko/hooks'
+
+const media = useMediaQuery([
+  {
+    query: '(max-width: 600px)',
+    callback: () => console.log('Mobile layout')
+  },
+  {
+    query: '(min-width: 601px)',
+    callback: () => console.log('Desktop layout')
+  }
+])
+```
+
+Each rule associates a media query with a callback that runs when its condition becomes active.
+
+## Interactive example
+
+Resize the preview to see how the layout changes between mobile and desktop sizes.
+
+import { Notebook } from '@zikojs/astro-notebook'
+
+<Notebook
+  cells={[
+    {
+      code: `import { tags } from 'ziko/dom'
+import { useMediaQuery } from 'ziko/hooks'
+
+const { section, div, h2, p } = tags
+
+const card = (title, description) =>
+  div(
+    h2(title),
+    p(description)
+  ).style({
+    padding: '16px',
+    borderRadius: '10px',
+    background: '#e0e7ff',
+    color: '#1e293b',
+    flex: '1'
+  })
+
+const layout = div(
+  card('First card', 'Responsive layouts adapt to available space.'),
+  card('Second card', 'The same elements can be arranged differently.')
+).style({
+  display: 'flex',
+  flexDirection: 'row',
+  gap: '12px',
+  width: '100%'
+})
+
+section(
+  //h2('Responsive layout'),
+  p('Resize this preview to change the layout.'),
+  layout
+).style({
+  padding: '20px',
+  background: '#ffffff',
+  color: '#222222',
+  border: '1px solid #dddddd',
+  borderRadius: '12px'
+})
+
+useMediaQuery([
+  {
+    query: '(max-width: 600px)',
+    callback: () => layout.style({
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '12px',
+      width: '100%'
+    })
+  },
+  {
+    query: '(min-width: 601px)',
+    callback: () => layout.style({
+      display: 'flex',
+      flexDirection: 'row',
+      gap: '12px',
+      width: '100%'
+    })
+  }
+])
+`
+    }
+  ]}
+  showHeader={false}
+/>
+
+## When to use each approach
+
+| Approach | Use case |
+|---|---|
+| CSS media queries | Responsive visual styling. |
+| `useMediaQuery` | JavaScript behavior based on media conditions. |
+
+Both approaches can be combined when an interface needs responsive styling and behavior.
+
+## Best practices
+
+- Prefer CSS media queries for layout and visual changes.
+- Use `useMediaQuery` when JavaScript needs to respond to media conditions.
+- Test layouts at different viewport sizes.
+- Avoid unnecessary JavaScript when CSS can handle the behavior.
+
+## See also
+
+- [useMediaQuery](../api/hooks/use-media-query/)
+- [Styling in ZikoJS](./styling/)
+- [Theming in ZikoJS](./theming/)
+- [MDN: Using media queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries)

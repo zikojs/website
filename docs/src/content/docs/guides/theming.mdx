@@ -1,6 +1,8 @@
 ---
 title: Concepts | Theming in ZikoJS
 description: Learn how to create and switch between themes in ZikoJS.
+sidebar : 
+  label : Theming 
 ---
 
 # Theming in ZikoJS
@@ -16,16 +18,10 @@ A theme is simply an object containing visual values such as backgrounds, text c
 ```js
 const themes = {
   light: {
-    background: '#ffffff',
-    foreground: '#222222',
-    primary: '#155eef',
-    border: '#dddddd'
+    /* Light */
   },
   dark: {
-    background: '#181818',
-    foreground: '#f5f5f5',
-    primary: '#7c3aed',
-    border: '#444444'
+    /* Dark */
   }
 }
 ```
@@ -39,18 +35,17 @@ The `useTheme` hook makes it easy to apply and switch between named themes.
 ```js
 import { useTheme } from 'ziko/hooks'
 
-const [vars, setTheme, getTheme] = useTheme(themes)
+const [vars, setTheme] = useTheme(themes)
 ```
 
 - `vars` provides access to theme variables.
 - `setTheme()` switches the active theme.
-- `getTheme()` returns the active theme name.
 
 You can then use these variables directly in your UI styles.
 
 ## Interactive example
 
-Try switching between light and dark themes in the example below.
+Try switching between different themes in the example below.
 
 import { Notebook } from '@zikojs/astro-notebook'
 
@@ -86,19 +81,9 @@ const themes = {
     border: '#fdba74'
   }
 }
-
 const [vars, setTheme, getTheme] = useTheme(themes)
-
 const { section, div, h2, p, button } = tags
-
-section(
-  p('Switch between different themes.'),
-  div(
-    ...Object.keys(themes).map(name =>
-      button(name.charAt(0).toUpperCase() + name.slice(1))
-        .on('click', () => setTheme(name))
-    )
-  ).forEach(item => item.style({
+const ButtonsStyle = {
     cursor: 'pointer',
     padding: '8px 12px',
     margin: '4px',
@@ -106,15 +91,21 @@ section(
     color: '#ffffff',
     border: 'none',
     borderRadius: '6px'
-  })),
-  p(() => 'Active theme: ' + getTheme())
-)
-.style({
-  padding: '24px',
-  borderRadius: '12px',
-  background: vars.background,
-  color: vars.foreground,
-  border: '1px solid ' + vars.border
+}
+section(
+    p('Switch between different themes.'),
+        div(
+        ...Object.keys(themes).map(name =>
+            button(name.charAt(0).toUpperCase() + name.slice(1))
+            .on('click', () => setTheme(name))
+        )
+    ).forEach(item => item.style(ButtonsStyle)),
+).style({
+    padding: '24px',
+    borderRadius: '12px',
+    background: vars.background,
+    color: vars.foreground,
+    border: '1px solid ' + vars.border
 })
 `
     }
@@ -145,3 +136,5 @@ These APIs can be combined to build more flexible styling systems.
 - [useCssVars](../api/hooks/use-css-vars/)
 - [createStyleSheet](../api/hooks/create-style-sheet/)
 - [useMediaQuery](../api/hooks/use-media-query/)
+
+

@@ -10,9 +10,12 @@ importers:
 
   docs:
     dependencies:
+      '@astrojs/markdown-remark':
+        specifier: ^7.3.10
+        version: 7.3.10(supports-color@7.2.0)
       '@astrojs/netlify':
         specifier: 8.2.12
-        version: 8.2.12(@types/node@26.6.11)(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(bare-buffer@3.7.4)(esbuild@0.28.1)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0)))(yaml@2.9.1)
+        version: 8.2.12(@types/node@26.6.11)(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(bare-buffer@3.7.4)(esbuild@0.28.1)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0)))(yaml@2.9.1)
       '@astrojs/starlight':
         specifier: 0.42.10
         version: 0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3)
@@ -25,12 +28,27 @@ importers:
       extend:
         specifier: ^3.0.2
         version: 3.0.2
+      rehype-mind-elixir:
+        specifier: 1.0.0-beta.1
+        version: 1.0.0-beta.1
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.11)
       starlight-blog:
         specifier: ^0.30.2
         version: 0.30.2(@astrojs/markdown-satteri@0.4.10)(@astrojs/starlight@0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)
+      starlight-codeblocks:
+        specifier: ^1.5.0
+        version: 1.5.0(@astrojs/starlight@0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3))(astro-expressive-code@0.44.4(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1)))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))
+      starlight-llms-txt:
+        specifier: ^0.12.0
+        version: 0.12.0(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@astrojs/markdown-satteri@0.4.10)(@astrojs/starlight@0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)
+      starlight-page-actions:
+        specifier: ^0.7.1
+        version: 0.7.1(@astrojs/starlight@0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))
+      starlight-ui-tweaks:
+        specifier: ^0.2.2
+        version: 0.2.2(@astrojs/starlight@0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))
       ziko:
         specifier: 2.0.0-rc.15
         version: 2.0.0-rc.15
@@ -580,6 +598,12 @@ packages:
   '@humanwhocodes/momoa@2.0.4':
     resolution: {integrity: sha512-RE815I4arJFtt+FVeU1Tgp9/Xvecacji8w/V6XtXsWWH/wz/eNkNbhb+ny/+PlVZjV0rxQpRSQKNKE3lcktHEA==}
     engines: {node: '>=10.10.0'}
+
+  '@iconify-json/vscode-icons@1.2.105':
+    resolution: {integrity: sha512-NHiHqkRCptAYUNxIw+MoEab9BJciZI+f7opqslEWpHEFCTwALI87haHRzkwDf7j2l+FyKo8aFhkiB4lYQjVd6Q==}
+
+  '@iconify/types@2.0.0':
+    resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1453,6 +1477,149 @@ packages:
       rollup:
         optional: true
 
+  '@rollup/rollup-android-arm-eabi@4.70.0':
+    resolution: {integrity: sha512-GvblXKeO/rBZ4swnV598HlKjmdAx2W7GRP2qhl6I2gRrezdhbeSRsqBeIKuJt73QeuJ/JiHvvlJyRxs8GKlQyg==}
+    cpu: [arm]
+    os: [android]
+
+  '@rollup/rollup-android-arm64@4.70.0':
+    resolution: {integrity: sha512-OGzaTNjnsR28QV4JAd6cD0ZYGAd9GZ2GZ0HhrVaFjessBfC9nOSE+50pw3eHDL7+wYNrw7hlx5uAuQQakRPSzg==}
+    cpu: [arm64]
+    os: [android]
+
+  '@rollup/rollup-android-x64@4.70.0':
+    resolution: {integrity: sha512-IJVRwPMkfyV3FNJb0jTviIj1sZA0HNdiTbJ6I/g14vz6k614LveYqa2w/4DYEm7uBxhjNcHRc3eahUAkj2EiHA==}
+    cpu: [x64]
+    os: [android]
+
+  '@rollup/rollup-darwin-arm64@4.70.0':
+    resolution: {integrity: sha512-/8jE9aOrnKICUKETafMILaZAlwUVCrBzjpBQdyAnvc8iqq+u/OEtb4MAOImvbWX6d8sa+DZmXcvCKFdaJC2Fww==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@rollup/rollup-darwin-x64@4.70.0':
+    resolution: {integrity: sha512-CIUX1dOnK95f44E1SIpRyrFZd7vq+SginvYn9WeO5Z9GcbQpoo3WHhuX4B/a5FxEhNhj9p+b248rAK7S8evgHg==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@rollup/rollup-freebsd-arm64@4.70.0':
+    resolution: {integrity: sha512-DjzhXcE2UWhJzPIwA+mBhP/Xsj90TDbftn68bwgcFKk6XIpReE32KiEAq+PtjhLp0+E5OL5xe7e9Ildg6DaCxA==}
+    cpu: [arm64]
+    os: [freebsd]
+
+  '@rollup/rollup-freebsd-x64@4.70.0':
+    resolution: {integrity: sha512-CKyJSIxSvQnFvJy0R82iWc33FHG6TfwAa5Gi8Znk6cVaLE3v5jKlzGRPPWEGfShyp+Jn5ztw4DR3FcAePoYylw==}
+    cpu: [x64]
+    os: [freebsd]
+
+  '@rollup/rollup-linux-arm-gnueabihf@4.70.0':
+    resolution: {integrity: sha512-eRHSoz8n/o8XFOjVj2J7iocmAyj/6piOQwNFUvW+UAjwuMCMr5378gHZAU/2lm97mpKI6XREWnq2XxVtgTar6Q==}
+    cpu: [arm]
+    os: [linux]
+    libc: [glibc]
+
+  '@rollup/rollup-linux-arm-musleabihf@4.70.0':
+    resolution: {integrity: sha512-xAbyPO03iumrEhMOvGxgEEEIaWGcQ3PS4Oc2p6SBckDKQWlXCT5ElMifXFKExMRYwVGhwtqahwBSsNY8XZOypQ==}
+    cpu: [arm]
+    os: [linux]
+    libc: [musl]
+
+  '@rollup/rollup-linux-arm64-gnu@4.70.0':
+    resolution: {integrity: sha512-eecyn7hwXu/hQsePwnPXxg5MZ0hnqUsyWJM5gRlf/V785jFRKMQf8s5CFXX+wwg3RscHPrEZEJzTP0/HoPUmQQ==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rollup/rollup-linux-arm64-musl@4.70.0':
+    resolution: {integrity: sha512-jWJ/ikxf8dAUup1/oO4fLRt8woG60mPskzXXpksDdasvew4Xv4Rm0naq4GgEfnTkxBwzZytlCCTctBPgmDxXRg==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@rollup/rollup-linux-loong64-gnu@4.70.0':
+    resolution: {integrity: sha512-MBGd3FcNFDGNrmTKZO+0X0Yxh8bcTUhnJ7J9unZnWjaoaK33q44tHcGvs8xfvz3IzBXQqCd5+R/GnsQZFSbhIw==}
+    cpu: [loong64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rollup/rollup-linux-loong64-musl@4.70.0':
+    resolution: {integrity: sha512-/zyplj03tx4fz2zye0Kmw9KZDxq10+FvKPlP569atCsuZNIK5/bIPykMrM9uloKUn7p3dyN1uuS9ueKCDWEIIA==}
+    cpu: [loong64]
+    os: [linux]
+    libc: [musl]
+
+  '@rollup/rollup-linux-ppc64-gnu@4.70.0':
+    resolution: {integrity: sha512-3ECWsI+zNZaykmQfTJwd2ZbcWIFAPTtmts3c7s5+hqczNPWNXHtKSF2TCTFE9sORLNlxBbeSeRIBbnfhwnHBJg==}
+    cpu: [ppc64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rollup/rollup-linux-ppc64-musl@4.70.0':
+    resolution: {integrity: sha512-NY+SkpO1Pzyp78DFLoYie/IyuLlCBF9aQfY2rJ07ldPnKwUZKpgq8zDWc+XyPr+PIisH+ba9alDyrnRdp8tx4g==}
+    cpu: [ppc64]
+    os: [linux]
+    libc: [musl]
+
+  '@rollup/rollup-linux-riscv64-gnu@4.70.0':
+    resolution: {integrity: sha512-ytPIUbObMZhb2SfWDe0zHw21UeGDQZKmcwi8/VjkSlMC1ZfGAcFbF+J6NuwzbA1iSlrzphqtoFxjvwQju8evNA==}
+    cpu: [riscv64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rollup/rollup-linux-riscv64-musl@4.70.0':
+    resolution: {integrity: sha512-8ZXI9CgOdpxWTyyMeOvcvS0tgu8fogay/5k3lKsBCKrdjpTNux233h9pqCBms29j69ymuqMa++W/Ev+QZpxWtA==}
+    cpu: [riscv64]
+    os: [linux]
+    libc: [musl]
+
+  '@rollup/rollup-linux-s390x-gnu@4.70.0':
+    resolution: {integrity: sha512-zNXbjDyPVtiM+OhLZnBEw461kAGzO8CsxZZFtA3R3jNRcS2h7mRicnyk55q7opfmc4PtoRlx6sVXdgdmQvFVjQ==}
+    cpu: [s390x]
+    os: [linux]
+    libc: [glibc]
+
+  '@rollup/rollup-linux-x64-gnu@4.70.0':
+    resolution: {integrity: sha512-HtW1O4zOk0cxfRk4U2WLz1D3K7xYkSFj5uNo3ggK1yCS8qt08q5lQxSwkJifS8QF1TmbkikaY3ScoMt4vITWeg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rollup/rollup-linux-x64-musl@4.70.0':
+    resolution: {integrity: sha512-9aB6Dkqnb8mwfPYMyBANIa7ZKycq5OoiPHNLupITZjGjUSq4MbmoyzHlI6wHGlqkEkMD28X0UAaK6eluS4Lgpg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@rollup/rollup-openbsd-x64@4.70.0':
+    resolution: {integrity: sha512-f/xN0d7KOwybHd+LJ7lABmQJj8K3TMYe84abAtFedKU4zEf4YKtTfmvoXoBdj0mUJNg8B4WAz5XFwHTMYxiP0Q==}
+    cpu: [x64]
+    os: [openbsd]
+
+  '@rollup/rollup-openharmony-arm64@4.70.0':
+    resolution: {integrity: sha512-74mlWwqMAGL81DC4LpJXt4SEpl0HifPrc73Y/b20j6/c6bBtWTTYhQpFOWHblMdHltatRa6SybkngA9zTVg2wA==}
+    cpu: [arm64]
+    os: [openharmony]
+
+  '@rollup/rollup-win32-arm64-msvc@4.70.0':
+    resolution: {integrity: sha512-WkPg4vzUws5LV+o9jOHwAxNgHvUlER87LLzjJTIs1cjDMedNLDr7t10SK3FzY6c+MkV9EttBlPNas1CFiDPF7Q==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@rollup/rollup-win32-ia32-msvc@4.70.0':
+    resolution: {integrity: sha512-I7a1WS11NSEY0L18756+ZvMzLJqVwTJ8SLuaA/eUWKk0teoRMFsLeuSy8oQVuX8AwMUMGNwojf2dGpQnCRyByw==}
+    cpu: [ia32]
+    os: [win32]
+
+  '@rollup/rollup-win32-x64-gnu@4.70.0':
+    resolution: {integrity: sha512-oKaMayyw9uPCMepkkX86Czsi6vIIxcR97LaHbquMj/ZyofuIzZh9775SKrZ2qlOv1GaWn26xVMjY6UTDaNRWyw==}
+    cpu: [x64]
+    os: [win32]
+
+  '@rollup/rollup-win32-x64-msvc@4.70.0':
+    resolution: {integrity: sha512-ejNOwS5znjb+RDwxFUs5TEbegNKJKdjOIshIdfkrOwCFnbkANohWViT/7b3FNNimvaW13eevzrzFZrmBJ2IPIg==}
+    cpu: [x64]
+    os: [win32]
+
   '@shikijs/core@4.6.0':
     resolution: {integrity: sha512-bfd4OKgvoyXYiYmMRuleA656P4V7M/Du9lcTl38Ngm6KszMj7bq4J1IGZwSYR4c95Tv5UQALtYNWUwaI9UT3xw==}
     engines: {node: '>=20'}
@@ -1468,6 +1635,27 @@ packages:
   '@shikijs/langs@4.6.0':
     resolution: {integrity: sha512-1yMEX3oCVV54LUq/ovfpRkDQoYDkcvjSWFFa/YLUDMiSoRzMi2uxLJYbv41ahT8Lu9lFMaa7hecd3Q39trqUyg==}
     engines: {node: '>=20'}
+
+  '@shikijs/magic-move@4.6.1':
+    resolution: {integrity: sha512-bCTxYufgr55PH2KdRY+KpgjXlFxLKntmkiNFj0DNUfvfO/5nmBY2RoHEvyHfug2tAcUgMyI9B+5CvpYhAjwHFw==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      react: ^18.2.0 || ^19.0.0
+      shiki: ^4.0.0
+      solid-js: ^1.9.1
+      svelte: ^5.0.0-0
+      vue: ^3.4.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      shiki:
+        optional: true
+      solid-js:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
 
   '@shikijs/primitive@4.6.0':
     resolution: {integrity: sha512-c54+TQEo9ToqgfL/AU8FpjnV09+GA9Oa7M5ROkkXteZfp5XzpAJGXjjvZQFQioJOwm/w/6Z3lIzQstAkl8coag==}
@@ -1490,6 +1678,9 @@ packages:
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
 
+  '@types/braces@3.0.5':
+    resolution: {integrity: sha512-SQFof9H+LXeWNz8wDe7oN5zu7ket0qwMu5vZubW4GCJ8Kkeh6nBWUz87+KTz/G3Kqsrp0j/W253XJb3KMEeg3w==}
+
   '@types/debug@4.1.13':
     resolution: {integrity: sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw==}
 
@@ -1507,6 +1698,9 @@ packages:
 
   '@types/mdx@2.0.14':
     resolution: {integrity: sha512-T48PeuJtvLosNTPVhfnIp3i/n3a4g4Bad7YCq5k64D4u7NwDrAotikQ+5+sjtUvBmxCMlbo3dVL+C2dP0rWHzg==}
+
+  '@types/micromatch@4.0.10':
+    resolution: {integrity: sha512-5jOhFDElqr4DKTrTEbnW8DZ4Hz5LRUEmyrGpCMrD/NphYv3nUnaF08xmSLx1rGGnyEs/kFnhiw6dCgcDqMr5PQ==}
 
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
@@ -1621,6 +1815,9 @@ packages:
 
   '@zikojs/lucide@1.1.3':
     resolution: {integrity: sha512-AsHC8N691Q/RwmV3V7LNcPfzrgunJGpb3+UhxMiyk/HUWJWAsL9LzurkvX7qZw0MvVSRqlUIZSDWDhLB8E4oUQ==}
+
+  '@zikojs/mind-elixir@1.0.0-alpha.1':
+    resolution: {integrity: sha512-l3+hYG5iG+H8YedySs2dBBYiNZnQYT+7a+Jsy/XBUylFSxfg0+4nrdgHQPiPU5c1yYedO+UQSRg5GrwFlziOyw==}
 
   '@zikojs/notebook@0.16.2':
     resolution: {integrity: sha512-q7b7ilemQ7VaXjHU/e7o4tMI7GDSzrgZ9of8kPXmarG5StSOx2KTuB3IexYusJ2PjHLhT4av9QYKieVM5a82FA==}
@@ -1821,6 +2018,10 @@ packages:
     peerDependencies:
       ajv: 4.11.8 - 8
 
+  binary-extensions@2.3.0:
+    resolution: {integrity: sha512-Ceh+7ox5qe7LJuLHoY0feh3pHuUDHAcRUeyL2VYghZwfpkNIy/+8Ocg0a3UuSoYzavmylwuLWQOf3hl0jjMMIw==}
+    engines: {node: '>=8'}
+
   bindings@1.5.0:
     resolution: {integrity: sha512-p2q/t/mhvuOj/UeLlV6566GD/guowlr0hHxClI0W9m7MWYkL1F0hLo+0Aexs9HSPCtR1SXQ0TD3MMKrXZajbiQ==}
 
@@ -1881,6 +2082,10 @@ packages:
 
   character-reference-invalid@2.0.1:
     resolution: {integrity: sha512-iBZ4F4wRbyORVsu0jPV7gXkOsGYjGHPmAyv+HiHG8gi5PtC9KI2j1+v8/tlibRvjoWX027ypmG/n0HtO5t7unw==}
+
+  chokidar@3.6.0:
+    resolution: {integrity: sha512-7VT13fmjotKpGipCW9JEQAusEPE+Ei8nl6/g4FBAmIm0GOOLMua9NDDo/DWp0ZAxCr3cPq5ZpBqmPAQgDda2Pw==}
+    engines: {node: '>= 8.10.0'}
 
   chokidar@5.0.0:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
@@ -1986,6 +2191,11 @@ packages:
   crc32-stream@7.0.1:
     resolution: {integrity: sha512-IBWsY8xznyQrcHn8h4bC8/4ErNke5elzgG8GcqF4RFPw6aHkWWRc7Tgw6upjaTX/CT/yQgqYENkxYsTYN+hW2g==}
     engines: {node: '>=18'}
+
+  create-vite@9.4.0:
+    resolution: {integrity: sha512-dfvIzRndYnd7iyMU6HJEZcDPrdtmJpSy9RgOT3PN+3bUg+OnbSoCP/4V4eIURZ7zXCrUQKJ43kUULkUMKyQ99Q==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    hasBin: true
 
   crelt@1.0.7:
     resolution: {integrity: sha512-aK6BbWfhf4U/wCcLHKPJl/xa6VkVstRaPywWtMKGwuOLc/wZTyQYuoxgvZnNsBvv7Kg3YTBQYYBCggcviQczuA==}
@@ -2140,6 +2350,9 @@ packages:
 
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
+
+  diff-match-patch-es@2.0.1:
+    resolution: {integrity: sha512-+Sl+/H47ArQiKPp8fA307M1RwyCwFqNhggw0mAEFherLNL/J2ZUFZsnELj65Cir91VfVPx3jlNzeKBdr+QAFTw==}
 
   diff@9.0.0:
     resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
@@ -2587,6 +2800,9 @@ packages:
   hast-util-to-jsx-runtime@2.3.7:
     resolution: {integrity: sha512-F7DNV2NMcTxA4GqPVHnXzX+mpoPHAIY9rJAVH3CZ1FdBZOcBUEjUuvMkMpHVs/sicEtznh9tMGj5WUR9S4E2rg==}
 
+  hast-util-to-mdast@10.1.4:
+    resolution: {integrity: sha512-BxnPC9vneFW17gQtB5YFV30rglJNtQ6KvcNOIUHBYn4E5OvyIm2jWzKQqcERezHq1TZh4RYCOiZgXjeU6qT4nw==}
+
   hast-util-to-parse5@8.0.1:
     resolution: {integrity: sha512-MlWT6Pjt4CG9lFCjiz4BH7l9wmrMkfkJYCxFwKQic8+RTZgWPuWxwAfjJElsXkex7DJjfSJsQIt931ilUgmwdA==}
 
@@ -2696,6 +2912,10 @@ packages:
   is-bigint@1.1.0:
     resolution: {integrity: sha512-n4ZT37wG78iz03xPRKJrHTdZbe3IicyucEtdRsV5yglwc3GyUfbAfpSeD0FJ41NbUNSt5wbhqfp1fS+BgnvDFQ==}
     engines: {node: '>= 0.4'}
+
+  is-binary-path@2.1.0:
+    resolution: {integrity: sha512-ZMERYes6pDydyuGidse7OsHxtbI7WVeUEozgR/g7rd0xUimYNlvZRE/K2MgZTjWy725IfelLeVcEM97mmtRGXw==}
+    engines: {node: '>=8'}
 
   is-boolean-object@1.2.2:
     resolution: {integrity: sha512-wa56o2/ElJMYqjCjGkXri7it5FbebW5usLw/nPmCMs5DeZ7eziSYZhSmPRn0txqeW4LnAmQQU7FgqLpsEFKM4A==}
@@ -3023,6 +3243,10 @@ packages:
     resolution: {integrity: sha512-vtEhXh/gNjI9Yg1u4jX/0YVPMvxzHuGgCm6tC5kZyb08yjGWGnqAjGJvcXbqQR2P3MyMEFnRbpcdFS6PBcLqew==}
     engines: {node: '>=12'}
 
+  lz-string@1.5.0:
+    resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
+    hasBin: true
+
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
 
@@ -3241,6 +3465,9 @@ packages:
     resolution: {integrity: sha512-vqiC06CuhBTUdZH+RYl8sFrL096vA45Ok5ISO6sE/Mr1jRbGH4Csnhi8f3wKVl7x8mO4Au7Ir9D3Oyv1VYMFJw==}
     engines: {node: '>=12'}
 
+  mind-elixir@6.0.0-next.4:
+    resolution: {integrity: sha512-CD0Uh6Y5HHxKSs80H+agnHrfJ+lKBgxew5XzAel1+7fnChYK5gM9yhoGF4me13iPSR6yo7qbLo3daoILzq8mXQ==}
+
   minimatch@10.2.6:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
     engines: {node: 18 || 20 || >=22}
@@ -3387,6 +3614,9 @@ packages:
 
   ofetch@1.5.1:
     resolution: {integrity: sha512-2W4oUZlVaqAPAil6FUg/difl6YhqhUR7x2eZY4bQCko22UXg3hptq9KLQdqFClV+Wu85UX7hNtdGTngi/1BxcA==}
+
+  ohash@2.0.12:
+    resolution: {integrity: sha512-65S/5gk9YSsaRjcyf7Nfa6h/d3E8/1gslpXfI4W7Dxn/oap8IKRuNT5VXkLQ1YFKIEg4apRY4Pj6aiwFzrDdmw==}
 
   one-time@1.0.0:
     resolution: {integrity: sha512-5DXOiRKwuSEcQ/l0kGCF6Q3jcADFv5tSmRaJck/OqkVFcOzutB134KRSfF0xDrL39MNnqxbHBbUUcjZIhTgb2g==}
@@ -3602,6 +3832,10 @@ packages:
     resolution: {integrity: sha512-AhNB2KgKeVJr16nK9LLZbJNWnYoT23ZrumNKFDebHBdkC8KHSqWo871JAUhoWC/RtjEVdqNMFpM6qrwRbaUqpw==}
     engines: {node: '>=18'}
 
+  readdirp@3.6.0:
+    resolution: {integrity: sha512-hOS089on8RduqdbhvQ5Z37A0ESjsqz6qnRcffsMU3495FuTdqSm+7bhJ29JvIOsBDEEnan5DPu9t3To9VRlMzA==}
+    engines: {node: '>=8.10.0'}
+
   readdirp@5.1.1:
     resolution: {integrity: sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA==}
     engines: {node: '>= 20.19.0'}
@@ -3640,11 +3874,23 @@ packages:
   rehype-expressive-code@0.44.4:
     resolution: {integrity: sha512-TciCyvRGs1bAXsTr7ZtUksNBxj6gqvgD9yqJDOW/c/V3mkYglgwcjnY281nbYblGDUn+IhBT+HwQP6rT/OFwsw==}
 
+  rehype-mind-elixir@1.0.0-beta.1:
+    resolution: {integrity: sha512-CtYlssbAd1mslKolo7EV7sYsFw5Vs/+bpUNWCgbzdiILsHREeg6eOTZPLzLNG2ithr9ZD9m9K9m55i+jRF1PFg==}
+
+  rehype-minify-whitespace@6.0.2:
+    resolution: {integrity: sha512-Zk0pyQ06A3Lyxhe9vGtOtzz3Z0+qZ5+7icZ/PL/2x1SHPbKao5oB/g/rlc6BCTajqBb33JcOe71Ye1oFsuYbnw==}
+
+  rehype-parse@9.0.1:
+    resolution: {integrity: sha512-ksCzCD0Fgfh7trPDxr2rSylbwq9iYDkSn8TCDmEJ49ljEUBxDVCzCHv7QNzZOfODanX4+bWQ4WZqLCRWYLfhag==}
+
   rehype-raw@7.0.0:
     resolution: {integrity: sha512-/aE8hCfKlQeA8LmyeyQvQF3eBiLRGNlfBJEvWH7ivp9sBqs7TNqBL5X3v157rM4IFETqDnIOO+z5M/biZbo9Ww==}
 
   rehype-recma@1.0.0:
     resolution: {integrity: sha512-lqA4rGUf1JmacCNWWZx0Wv1dHqMwxzsDWYMTowuplHF3xH0N/MmrZ/G3BDZnzAkRmxDadujCjaKM2hqYdCBOGw==}
+
+  rehype-remark@10.0.1:
+    resolution: {integrity: sha512-EmDndlb5NVwXGfUa4c9GPK+lXeItTilLhE6ADSaQuHr4JUlKw9MidzGzx4HpqZrNCt6vnHmEifXQiiA+CEnjYQ==}
 
   rehype-stringify@10.0.1:
     resolution: {integrity: sha512-k9ecfXHmIPuFVI61B9DeLPN0qFHfawM6RsuX48hoqlaKSF61RskNjSm1lI8PhBEM0MRdLxVVm4WmTqJQccH9mA==}
@@ -3737,6 +3983,11 @@ packages:
   rolldown@1.4.0:
     resolution: {integrity: sha512-Ta8smLdthVphb6Zmlyv4YisqDiIYDEbBq1YredOKKeZ2BiA20iQNdXH2Ox6k8y0g+sqH3JOu46rvnaU2MmO8nQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
+    hasBin: true
+
+  rollup@4.70.0:
+    resolution: {integrity: sha512-V1dVvJBzbdrXiSRLPhOYBEXsLRDFrRODkNsQSc7cK87XOAMStuDJySBaVmETdmzCHXvKaQ+8PeZ8fJ+bF3S4iw==}
+    engines: {node: '>=18.0.0', npm: '>=8.0.0'}
     hasBin: true
 
   run-parallel@1.2.0:
@@ -3843,6 +4094,10 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
+  simple-icons@16.40.0:
+    resolution: {integrity: sha512-mR75mzXiX1woDbERaCYfDOn9/AuneWb0c4N+fLjqi5foLEz7HT4nYJfXZD1p8qwbFRVYvMAGHkc7ME4TnDCQyA==}
+    engines: {node: '>=0.12.18'}
+
   sisteransi@2.0.1:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
     engines: {node: '>=20'}
@@ -3905,6 +4160,45 @@ packages:
     resolution: {integrity: sha512-nQHOhWF8mP3UsdPbJEf1WWm2efVWTISKUIffjUKSak4xmcF24sa71NQpXiLSH490qC8tKgHd4i0ZQIRHvmy80g==}
     peerDependencies:
       '@astrojs/starlight': '>=0.42.0'
+
+  starlight-codeblocks@1.5.0:
+    resolution: {integrity: sha512-yMVI9GqU3mOVveHz+aIxPVQUa4ADEb5rEmZBC+CmRl+6plf3F/TdA0vM9BXoU1TJvEgHQoReZp8e+nmfnmumeQ==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@astrojs/starlight': '>=0.42.0'
+      '@iconify-json/catppuccin': '>=1.2.0'
+      '@iconify-json/material-icon-theme': '>=1.2.0'
+      astro: '>=7.0.0'
+      astro-expressive-code: '>=0.44.0'
+    peerDependenciesMeta:
+      '@astrojs/starlight':
+        optional: true
+      '@iconify-json/catppuccin':
+        optional: true
+      '@iconify-json/material-icon-theme':
+        optional: true
+      astro-expressive-code:
+        optional: true
+
+  starlight-llms-txt@0.12.0:
+    resolution: {integrity: sha512-ya4c0ZoiPUXuHDzd3AYCKh78Y3II3EToSE9Yp6uVN0c2UUKoNpqTjijhW86W/4toZzSUhWSnxeYs7QBcXNIPGg==}
+    peerDependencies:
+      '@astrojs/starlight': '>=0.41.0'
+      astro: ^7.0.0
+
+  starlight-page-actions@0.7.1:
+    resolution: {integrity: sha512-XPZBkEhAo+H4fcC/wLu3IRlHwF8szRUR1t5C7UCay1ExAl9xgL1d0YT0sg1R3/5tVUZekjyJG0E2mVjuctTE2A==}
+    engines: {node: ^22.0.0 || >=24.0.0}
+    peerDependencies:
+      '@astrojs/starlight': '>=0.36.0'
+      astro: '>=5.6.0'
+
+  starlight-ui-tweaks@0.2.2:
+    resolution: {integrity: sha512-v0b0JwB2GJLYoHCKaeLzUa9d18Df2MwiywEZGu/SBSTZXfbE5YBvGklLkdOfTfZJr5NhgMU4ZpjbGNZv1FoCEA==}
+    engines: {node: ^18.17.1 || ^20.3.0 || >=21.0.0}
+    peerDependencies:
+      '@astrojs/starlight': '>=0.36.0'
+      astro: '>=5.6.0'
 
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
@@ -4003,6 +4297,9 @@ packages:
   text-hex@1.0.0:
     resolution: {integrity: sha512-uuVGNWzgJ4yhRaNSiubPY7OjISw4sw4E5Uv0wbjp+OzcbmVU/rsT8ujgcXJhn9ypzsgr5vlzpPqP+MBBKcGvbg==}
 
+  tidymd@0.2.0:
+    resolution: {integrity: sha512-Ut9ARcbUL3xMGk63f25PKBRFWj0GXwg0lCAlLMikH16NuDNXtdDI2SbKn8u+ADHwyHu/WX93mTgC+NH4umtsKw==}
+
   tiny-inflate@1.0.3:
     resolution: {integrity: sha512-pkY1fj1cKHb2seWDy0B16HeWyczlJA9/WW3u3c4z/NiWDsO3DOU5D7nhTLE9CF0yXv/QZFY7sEJmj24dK+Rrqw==}
 
@@ -4044,6 +4341,9 @@ packages:
 
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
+
+  trim-trailing-lines@2.1.0:
+    resolution: {integrity: sha512-5UR5Biq4VlVOtzqkm2AZlgvSlDJtME46uV0br0gENbwN4l5+mMKT4b9gJKqWtuL2zAIqajGJGuvbCbcAJUZqBg==}
 
   triple-beam@1.4.1:
     resolution: {integrity: sha512-aZbgViZrg1QNcG+LULa7nhZpJTZSLm/mXnHXnbAbjmN5aSa0y7V+wvv6+4WaBtpISJzThKy+PIPxc1Nq1EJ9mg==}
@@ -4260,6 +4560,57 @@ packages:
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
 
+  vite-plugin-static-copy@4.1.1:
+    resolution: {integrity: sha512-GrlA8YklrAfSyxJ4M3fdQLOo9oNkp56IM9FYgX/WtEgeIFkPwhu4wzpufBCIuNKCa6Fn77FkRdYxkHqV0FwjAw==}
+    engines: {node: ^22.0.0 || >=24.0.0}
+    peerDependencies:
+      vite: ^6.0.0 || ^7.0.0 || ^8.0.0
+
+  vite-plugin-virtual@0.5.0:
+    resolution: {integrity: sha512-vKqZRK1k67VvMeUyvXNAboVwBHcdNuULR/+s7x+WVohM/i2kz2ZiCuHlp4JdQe2DjQ0Cnb9wZJH95BgpZ3lJvw==}
+    peerDependencies:
+      vite: ^2.0.0 || ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0
+
+  vite@7.3.8:
+    resolution: {integrity: sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    hasBin: true
+    peerDependencies:
+      '@types/node': ^20.19.0 || >=22.12.0
+      jiti: '>=1.21.0'
+      less: ^4.0.0
+      lightningcss: ^1.21.0
+      sass: ^1.70.0
+      sass-embedded: ^1.70.0
+      stylus: '>=0.54.8'
+      sugarss: ^5.0.0
+      terser: ^5.16.0
+      tsx: ^4.8.1
+      yaml: ^2.4.2
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
+      jiti:
+        optional: true
+      less:
+        optional: true
+      lightningcss:
+        optional: true
+      sass:
+        optional: true
+      sass-embedded:
+        optional: true
+      stylus:
+        optional: true
+      sugarss:
+        optional: true
+      terser:
+        optional: true
+      tsx:
+        optional: true
+      yaml:
+        optional: true
+
   vite@8.4.1:
     resolution: {integrity: sha512-2bl8n3+GkKBKQQR8CZC+t+3NvjWCBNh9S0Dbfu7hr7+Jjeg71jcZk7uKF6mo8GZXjIws+Nl6jhvAfHUO320VuQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -4398,6 +4749,17 @@ packages:
   yocto-queue@1.2.2:
     resolution: {integrity: sha512-4LCcse/U2MHZ63HAJVE+v71o7yOdIe4cZ70Wpf8D/IyjDKYQLV5GD46B+hSTjJsvV5PztjvHoU580EftxjDZFQ==}
     engines: {node: '>=12.20'}
+
+  zextra@1.15.2:
+    resolution: {integrity: sha512-yIZPIImCqB1+JoJ/tWiXqn+RKdozMLSA0khZ9aIm0HlBQl7qkrzP12+6pf3/Dpa/uRtjLvaZMtLfEa9H1Mg6QQ==}
+    hasBin: true
+
+  ziko-lucide@1.0.2:
+    resolution: {integrity: sha512-RfIPhgsfZyh1TrMNE2DThXnWm5O9WNqrQIphhRUHLdqVmQXX4CY0Lu/tWD0KiqAg3Gw1lzXmkdfkxmavN0gRbA==}
+
+  ziko@1.10.0:
+    resolution: {integrity: sha512-rKPNlAQRHE12dAsWhIo4vGcmRGhra4Qp5ZnX9Gkp0Vcj2nHkbOFx1obFtrZbEtNfIjBpe0SLMvCAISqJq++2Cw==}
+    hasBin: true
 
   ziko@2.0.0-rc.15:
     resolution: {integrity: sha512-UaVjq8/jX0n6vwun5befcm9m5sxzHQgT2xgB6owGCtWfbpxMEda/0fZUTd86LSMuwLuayxXFRiCEddr+0IoPqg==}
@@ -4548,14 +4910,14 @@ snapshots:
     optionalDependencies:
       '@astrojs/markdown-remark': 7.3.10(supports-color@7.2.0)
 
-  '@astrojs/netlify@8.2.12(@types/node@26.6.11)(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(bare-buffer@3.7.4)(esbuild@0.28.1)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0)))(yaml@2.9.1)':
+  '@astrojs/netlify@8.2.12(@types/node@26.6.11)(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(bare-buffer@3.7.4)(esbuild@0.28.1)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0)))(yaml@2.9.1)':
     dependencies:
       '@astrojs/internal-helpers': 0.13.1
       '@astrojs/underscore-redirects': 1.0.4
       '@netlify/blobs': 11.1.12(supports-color@7.2.0)
       '@netlify/functions': 6.1.2
-      '@netlify/vite-plugin': 3.1.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))
-      '@vercel/nft': 1.11.18(supports-color@7.2.0)
+      '@netlify/vite-plugin': 3.1.0(@types/node@26.6.11)(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))
+      '@vercel/nft': 1.11.18(rollup@4.70.0)(supports-color@7.2.0)
       astro: 7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1)
       rolldown: 1.4.0
       tinyglobby: 0.2.17
@@ -5033,6 +5395,12 @@ snapshots:
 
   '@humanwhocodes/momoa@2.0.4': {}
 
+  '@iconify-json/vscode-icons@1.2.105':
+    dependencies:
+      '@iconify/types': 2.0.0
+
+  '@iconify/types@2.0.0': {}
+
   '@img/colour@1.1.0': {}
 
   '@img/sharp-darwin-arm64@0.35.6':
@@ -5364,7 +5732,7 @@ snapshots:
       parse-gitignore: 2.0.0
       semver: 7.8.6
 
-  '@netlify/dev@5.2.5(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0)))':
+  '@netlify/dev@5.2.5(@types/node@26.6.11)(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0)))':
     dependencies:
       '@netlify/ai': 1.0.4
       '@netlify/blobs': 11.1.12(supports-color@7.2.0)
@@ -5372,7 +5740,7 @@ snapshots:
       '@netlify/database-dev': 1.0.2
       '@netlify/dev-utils': 6.1.1
       '@netlify/edge-functions-dev': 2.0.11
-      '@netlify/functions-dev': 2.0.21(bare-buffer@3.7.4)(supports-color@7.2.0)
+      '@netlify/functions-dev': 2.0.21(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)
       '@netlify/headers': 3.0.7
       '@netlify/images': 2.0.8(@types/node@26.6.11)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0)))
       '@netlify/redirects': 4.1.5
@@ -5424,12 +5792,12 @@ snapshots:
     dependencies:
       '@netlify/types': 3.3.1
 
-  '@netlify/functions-dev@2.0.21(bare-buffer@3.7.4)(supports-color@7.2.0)':
+  '@netlify/functions-dev@2.0.21(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)':
     dependencies:
       '@netlify/blobs': 11.1.12(supports-color@7.2.0)
       '@netlify/dev-utils': 6.1.1
       '@netlify/functions': 6.1.2
-      '@netlify/zip-it-and-ship-it': 16.7.0(bare-buffer@3.7.4)(supports-color@7.2.0)
+      '@netlify/zip-it-and-ship-it': 16.7.0(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)
       cron-parser: 5.10.7
       decache: 4.6.2
       is-stream: 4.0.1
@@ -5529,9 +5897,9 @@ snapshots:
 
   '@netlify/types@3.3.1': {}
 
-  '@netlify/vite-plugin@3.1.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))':
+  '@netlify/vite-plugin@3.1.0(@types/node@26.6.11)(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))':
     dependencies:
-      '@netlify/dev': 5.2.5(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0)))
+      '@netlify/dev': 5.2.5(@types/node@26.6.11)(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@7.2.0)))
       '@netlify/dev-utils': 6.1.1
       dedent: 1.7.2
       vite: 8.4.1(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1)
@@ -5547,14 +5915,14 @@ snapshots:
       - supports-color
       - unstorage
 
-  '@netlify/zip-it-and-ship-it@16.7.0(bare-buffer@3.7.4)(supports-color@7.2.0)':
+  '@netlify/zip-it-and-ship-it@16.7.0(bare-buffer@3.7.4)(rollup@4.70.0)(supports-color@7.2.0)':
     dependencies:
       '@babel/parser': 7.29.17
       '@babel/types': 7.29.17
       '@netlify/binary-info': 1.0.0
       '@netlify/serverless-functions-api': 2.24.0
       '@opentelemetry/api': 1.9.1
-      '@vercel/nft': 1.3.1(supports-color@7.2.0)
+      '@vercel/nft': 1.3.1(rollup@4.70.0)(supports-color@7.2.0)
       archiver: 8.0.0(bare-buffer@3.7.4)
       common-path-prefix: 3.0.0
       copy-file: 11.1.0
@@ -5844,11 +6212,91 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
-  '@rollup/pluginutils@5.6.0':
+  '@rollup/pluginutils@5.6.0(rollup@4.70.0)':
     dependencies:
       '@types/estree': 1.0.11
       estree-walker: 2.0.2
       picomatch: 4.0.7
+    optionalDependencies:
+      rollup: 4.70.0
+
+  '@rollup/rollup-android-arm-eabi@4.70.0':
+    optional: true
+
+  '@rollup/rollup-android-arm64@4.70.0':
+    optional: true
+
+  '@rollup/rollup-android-x64@4.70.0':
+    optional: true
+
+  '@rollup/rollup-darwin-arm64@4.70.0':
+    optional: true
+
+  '@rollup/rollup-darwin-x64@4.70.0':
+    optional: true
+
+  '@rollup/rollup-freebsd-arm64@4.70.0':
+    optional: true
+
+  '@rollup/rollup-freebsd-x64@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-arm-gnueabihf@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-arm-musleabihf@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-arm64-gnu@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-arm64-musl@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-loong64-gnu@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-loong64-musl@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-ppc64-gnu@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-ppc64-musl@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-riscv64-gnu@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-riscv64-musl@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-s390x-gnu@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-x64-gnu@4.70.0':
+    optional: true
+
+  '@rollup/rollup-linux-x64-musl@4.70.0':
+    optional: true
+
+  '@rollup/rollup-openbsd-x64@4.70.0':
+    optional: true
+
+  '@rollup/rollup-openharmony-arm64@4.70.0':
+    optional: true
+
+  '@rollup/rollup-win32-arm64-msvc@4.70.0':
+    optional: true
+
+  '@rollup/rollup-win32-ia32-msvc@4.70.0':
+    optional: true
+
+  '@rollup/rollup-win32-x64-gnu@4.70.0':
+    optional: true
+
+  '@rollup/rollup-win32-x64-msvc@4.70.0':
+    optional: true
 
   '@shikijs/core@4.6.0':
     dependencies:
@@ -5872,6 +6320,13 @@ snapshots:
   '@shikijs/langs@4.6.0':
     dependencies:
       '@shikijs/types': 4.6.0
+
+  '@shikijs/magic-move@4.6.1(shiki@4.6.0)':
+    dependencies:
+      diff-match-patch-es: 2.0.1
+      ohash: 2.0.12
+    optionalDependencies:
+      shiki: 4.6.0
 
   '@shikijs/primitive@4.6.0':
     dependencies:
@@ -5900,6 +6355,8 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
+  '@types/braces@3.0.5': {}
+
   '@types/debug@4.1.13':
     dependencies:
       '@types/ms': 2.1.0
@@ -5919,6 +6376,10 @@ snapshots:
       '@types/unist': 3.0.3
 
   '@types/mdx@2.0.14': {}
+
+  '@types/micromatch@4.0.10':
+    dependencies:
+      '@types/braces': 3.0.5
 
   '@types/ms@2.1.0': {}
 
@@ -5981,10 +6442,10 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@vercel/nft@1.11.18(supports-color@7.2.0)':
+  '@vercel/nft@1.11.18(rollup@4.70.0)(supports-color@7.2.0)':
     dependencies:
       '@mapbox/node-pre-gyp': 2.0.3(supports-color@7.2.0)
-      '@rollup/pluginutils': 5.6.0
+      '@rollup/pluginutils': 5.6.0(rollup@4.70.0)
       acorn: 8.19.0
       acorn-import-attributes: 1.9.5(acorn@8.19.0)
       async-sema: 3.1.1
@@ -6000,10 +6461,10 @@ snapshots:
       - rollup
       - supports-color
 
-  '@vercel/nft@1.3.1(supports-color@7.2.0)':
+  '@vercel/nft@1.3.1(rollup@4.70.0)(supports-color@7.2.0)':
     dependencies:
       '@mapbox/node-pre-gyp': 2.0.3(supports-color@7.2.0)
-      '@rollup/pluginutils': 5.6.0
+      '@rollup/pluginutils': 5.6.0(rollup@4.70.0)
       acorn: 8.19.0
       acorn-import-attributes: 1.9.5(acorn@8.19.0)
       async-sema: 3.1.1
@@ -6094,6 +6555,13 @@ snapshots:
   '@zikojs/lucide@1.1.3':
     dependencies:
       lucide: 1.87.0
+      ziko: 2.0.0-rc.15
+
+  '@zikojs/mind-elixir@1.0.0-alpha.1':
+    dependencies:
+      mind-elixir: 6.0.0-next.4
+      yaml: 2.9.1
+      zextra: 1.15.2
       ziko: 2.0.0-rc.15
 
   '@zikojs/notebook@0.16.2(supports-color@7.2.0)':
@@ -6384,6 +6852,8 @@ snapshots:
       jsonpointer: 5.0.1
       leven: 3.1.0
 
+  binary-extensions@2.3.0: {}
+
   bindings@1.5.0:
     dependencies:
       file-uri-to-path: 1.0.0
@@ -6442,6 +6912,18 @@ snapshots:
   character-entities@2.0.2: {}
 
   character-reference-invalid@2.0.1: {}
+
+  chokidar@3.6.0:
+    dependencies:
+      anymatch: 3.1.3
+      braces: 3.0.3
+      glob-parent: 5.1.2
+      is-binary-path: 2.1.0
+      is-glob: 4.0.3
+      normalize-path: 3.0.0
+      readdirp: 3.6.0
+    optionalDependencies:
+      fsevents: 2.3.3
 
   chokidar@5.0.0:
     dependencies:
@@ -6533,6 +7015,8 @@ snapshots:
     dependencies:
       crc-32: 1.2.2
       readable-stream: 4.8.0
+
+  create-vite@9.4.0: {}
 
   crelt@1.0.7: {}
 
@@ -6699,6 +7183,8 @@ snapshots:
   devlop@1.1.0:
     dependencies:
       dequal: 2.0.3
+
+  diff-match-patch-es@2.0.1: {}
 
   diff@9.0.0: {}
 
@@ -7357,6 +7843,24 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  hast-util-to-mdast@10.1.4:
+    dependencies:
+      '@types/hast': 3.0.5
+      '@types/mdast': 4.0.4
+      '@ungap/structured-clone': 1.4.0
+      collapse-white-space: 2.1.0
+      hast-util-phrasing: 3.0.1
+      hast-util-to-html: 9.0.7
+      hast-util-to-text: 4.0.5
+      hast-util-whitespace: 3.0.0
+      mdast-util-phrasing: 4.1.0
+      mdast-util-to-hast: 13.2.2
+      mdast-util-to-string: 4.0.0
+      rehype-minify-whitespace: 6.0.2
+      trim-trailing-lines: 2.1.0
+      unist-util-position: 5.0.0
+      unist-util-visit: 5.2.0
+
   hast-util-to-parse5@8.0.1:
     dependencies:
       '@types/hast': 3.0.5
@@ -7475,6 +7979,10 @@ snapshots:
   is-bigint@1.1.0:
     dependencies:
       has-bigints: 1.1.0
+
+  is-binary-path@2.1.0:
+    dependencies:
+      binary-extensions: 2.3.0
 
   is-boolean-object@1.2.2:
     dependencies:
@@ -7741,6 +8249,8 @@ snapshots:
   lucide@1.87.0: {}
 
   luxon@3.7.2: {}
+
+  lz-string@1.5.0: {}
 
   magic-string@0.30.21:
     dependencies:
@@ -8254,6 +8764,8 @@ snapshots:
 
   mimic-fn@4.0.0: {}
 
+  mind-elixir@6.0.0-next.4: {}
+
   minimatch@10.2.6:
     dependencies:
       brace-expansion: 5.1.2
@@ -8383,6 +8895,8 @@ snapshots:
       destr: 2.0.5
       node-fetch-native: 1.6.7
       ufo: 1.6.4
+
+  ohash@2.0.12: {}
 
   one-time@1.0.0:
     dependencies:
@@ -8634,6 +9148,10 @@ snapshots:
     dependencies:
       minimatch: 10.2.6
 
+  readdirp@3.6.0:
+    dependencies:
+      picomatch: 2.3.2
+
   readdirp@5.1.1: {}
 
   recma-build-jsx@1.0.0:
@@ -8699,6 +9217,26 @@ snapshots:
     dependencies:
       expressive-code: 0.44.4
 
+  rehype-mind-elixir@1.0.0-beta.1:
+    dependencies:
+      '@zikojs/mind-elixir': 1.0.0-alpha.1
+      hast-util-to-string: 3.0.1
+      mind-elixir: 6.0.0-next.4
+      unist-util-visit: 5.2.0
+      yaml: 2.9.1
+      ziko: 2.0.0-rc.15
+
+  rehype-minify-whitespace@6.0.2:
+    dependencies:
+      '@types/hast': 3.0.5
+      hast-util-minify-whitespace: 1.0.1
+
+  rehype-parse@9.0.1:
+    dependencies:
+      '@types/hast': 3.0.5
+      hast-util-from-html: 2.1.0
+      unified: 11.0.5
+
   rehype-raw@7.0.0:
     dependencies:
       '@types/hast': 3.0.5
@@ -8712,6 +9250,14 @@ snapshots:
       hast-util-to-estree: 3.1.3(supports-color@7.2.0)
     transitivePeerDependencies:
       - supports-color
+
+  rehype-remark@10.0.1:
+    dependencies:
+      '@types/hast': 3.0.5
+      '@types/mdast': 4.0.4
+      hast-util-to-mdast: 10.1.4
+      unified: 11.0.5
+      vfile: 6.0.3
 
   rehype-stringify@10.0.1:
     dependencies:
@@ -8908,6 +9454,38 @@ snapshots:
       '@rolldown/binding-win32-arm64-msvc': 1.4.0
       '@rolldown/binding-win32-x64-msvc': 1.4.0
 
+  rollup@4.70.0:
+    dependencies:
+      '@types/estree': 1.0.11
+    optionalDependencies:
+      '@rollup/rollup-android-arm-eabi': 4.70.0
+      '@rollup/rollup-android-arm64': 4.70.0
+      '@rollup/rollup-android-x64': 4.70.0
+      '@rollup/rollup-darwin-arm64': 4.70.0
+      '@rollup/rollup-darwin-x64': 4.70.0
+      '@rollup/rollup-freebsd-arm64': 4.70.0
+      '@rollup/rollup-freebsd-x64': 4.70.0
+      '@rollup/rollup-linux-arm-gnueabihf': 4.70.0
+      '@rollup/rollup-linux-arm-musleabihf': 4.70.0
+      '@rollup/rollup-linux-arm64-gnu': 4.70.0
+      '@rollup/rollup-linux-arm64-musl': 4.70.0
+      '@rollup/rollup-linux-loong64-gnu': 4.70.0
+      '@rollup/rollup-linux-loong64-musl': 4.70.0
+      '@rollup/rollup-linux-ppc64-gnu': 4.70.0
+      '@rollup/rollup-linux-ppc64-musl': 4.70.0
+      '@rollup/rollup-linux-riscv64-gnu': 4.70.0
+      '@rollup/rollup-linux-riscv64-musl': 4.70.0
+      '@rollup/rollup-linux-s390x-gnu': 4.70.0
+      '@rollup/rollup-linux-x64-gnu': 4.70.0
+      '@rollup/rollup-linux-x64-musl': 4.70.0
+      '@rollup/rollup-openbsd-x64': 4.70.0
+      '@rollup/rollup-openharmony-arm64': 4.70.0
+      '@rollup/rollup-win32-arm64-msvc': 4.70.0
+      '@rollup/rollup-win32-ia32-msvc': 4.70.0
+      '@rollup/rollup-win32-x64-gnu': 4.70.0
+      '@rollup/rollup-win32-x64-msvc': 4.70.0
+      fsevents: 2.3.3
+
   run-parallel@1.2.0:
     dependencies:
       queue-microtask: 1.2.3
@@ -9087,6 +9665,8 @@ snapshots:
 
   signal-exit@4.1.0: {}
 
+  simple-icons@16.40.0: {}
+
   sisteransi@2.0.1: {}
 
   sitemap@10.0.0:
@@ -9152,6 +9732,66 @@ snapshots:
       - '@astrojs/markdown-satteri'
       - astro
       - supports-color
+
+  starlight-codeblocks@1.5.0(@astrojs/starlight@0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3))(astro-expressive-code@0.44.4(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1)))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1)):
+    dependencies:
+      '@expressive-code/core': 0.44.4
+      '@expressive-code/plugin-frames': 0.44.4
+      '@iconify-json/vscode-icons': 1.2.105
+      '@shikijs/magic-move': 4.6.1(shiki@4.6.0)
+      astro: 7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1)
+      expressive-code: 0.44.4
+      hast-util-from-html: 2.1.0
+      lz-string: 1.5.0
+      shiki: 4.6.0
+      simple-icons: 16.40.0
+    optionalDependencies:
+      '@astrojs/starlight': 0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3)
+      astro-expressive-code: 0.44.4(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - react
+      - solid-js
+      - svelte
+      - vue
+
+  starlight-llms-txt@0.12.0(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@astrojs/markdown-satteri@0.4.10)(@astrojs/starlight@0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0):
+    dependencies:
+      '@astrojs/mdx': 8.1.6(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@astrojs/markdown-satteri@0.4.10)(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))
+      '@astrojs/starlight': 0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3)
+      '@types/hast': 3.0.5
+      '@types/micromatch': 4.0.10
+      astro: 7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1)
+      github-slugger: 2.0.0
+      hast-util-select: 6.0.5
+      micromatch: 4.0.8
+      rehype-parse: 9.0.1
+      rehype-remark: 10.0.1
+      remark-gfm: 4.0.1(supports-color@7.2.0)
+      remark-stringify: 11.0.0
+      unified: 11.0.5
+      unist-util-remove: 4.0.0
+    transitivePeerDependencies:
+      - '@astrojs/markdown-remark'
+      - '@astrojs/markdown-satteri'
+      - supports-color
+
+  starlight-page-actions@0.7.1(@astrojs/starlight@0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)):
+    dependencies:
+      '@astrojs/starlight': 0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3)
+      astro: 7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1)
+      tidymd: 0.2.0
+      vite-plugin-static-copy: 4.1.1(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))
+      vite-plugin-virtual: 0.5.0(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - vite
+
+  starlight-ui-tweaks@0.2.2(@astrojs/starlight@0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)):
+    dependencies:
+      '@astrojs/starlight': 0.42.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(astro@7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.9.3)
+      astro: 7.4.10(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@netlify/blobs@11.1.12(supports-color@7.2.0))(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1)
+      vite-plugin-virtual: 0.5.0(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - vite
 
   std-env@4.3.0: {}
 
@@ -9294,6 +9934,10 @@ snapshots:
 
   text-hex@1.0.0: {}
 
+  tidymd@0.2.0:
+    dependencies:
+      yaml: 2.9.1
+
   tiny-inflate@1.0.3: {}
 
   tinyclip@1.0.3: {}
@@ -9324,6 +9968,8 @@ snapshots:
   tr46@0.0.3: {}
 
   trim-lines@3.0.1: {}
+
+  trim-trailing-lines@2.1.0: {}
 
   triple-beam@1.4.1: {}
 
@@ -9513,6 +10159,32 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
+  vite-plugin-static-copy@4.1.1(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)):
+    dependencies:
+      chokidar: 3.6.0
+      p-map: 7.1.1
+      picocolors: 1.1.1
+      tinyglobby: 0.2.17
+      vite: 7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)
+
+  vite-plugin-virtual@0.5.0(vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)):
+    dependencies:
+      vite: 7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1)
+
+  vite@7.3.8(@types/node@26.6.11)(lightningcss@1.33.0)(yaml@2.9.1):
+    dependencies:
+      esbuild: 0.28.1
+      fdir: 6.5.0(picomatch@4.0.7)
+      picomatch: 4.0.7
+      postcss: 8.5.34
+      rollup: 4.70.0
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 26.6.11
+      fsevents: 2.3.3
+      lightningcss: 1.33.0
+      yaml: 2.9.1
+
   vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.1)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
@@ -9644,6 +10316,20 @@ snapshots:
       pend: 1.2.0
 
   yocto-queue@1.2.2: {}
+
+  zextra@1.15.2:
+    dependencies:
+      '@zikojs/lucide': 1.1.3
+      ziko: 2.0.0-rc.15
+      ziko-lucide: 1.0.2
+
+  ziko-lucide@1.0.2:
+    dependencies:
+      create-vite: 9.4.0
+      lucide: 1.87.0
+      ziko: 1.10.0
+
+  ziko@1.10.0: {}
 
   ziko@2.0.0-rc.15: {}
 
