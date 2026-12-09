@@ -3,6 +3,7 @@ title: UI | tags
 description: UI tag factory
 sidebar:
     label : tags
+    order : 1
 ---
 
 `tags` acts as a dynamic `UIElement` factory.
