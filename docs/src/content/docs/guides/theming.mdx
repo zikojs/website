@@ -1,6 +1,147 @@
 ---
-title: Zikojs 
-description: Styling ways in zikojs
-sidebar:
-    label : theming
+title: Concepts | Theming in ZikoJS
+description: Learn how to create and switch between themes in ZikoJS.
 ---
+
+# Theming in ZikoJS
+
+Theming allows an application to adapt its appearance without changing its component structure.
+
+ZikoJS provides a simple approach based on CSS custom properties and JavaScript APIs. You can define theme values, apply them to your UI, and switch between themes dynamically.
+
+## Defining themes
+
+A theme is simply an object containing visual values such as backgrounds, text colors, and borders.
+
+```js
+const themes = {
+  light: {
+    background: '#ffffff',
+    foreground: '#222222',
+    primary: '#155eef',
+    border: '#dddddd'
+  },
+  dark: {
+    background: '#181818',
+    foreground: '#f5f5f5',
+    primary: '#7c3aed',
+    border: '#444444'
+  }
+}
+```
+
+Keeping the same properties across themes allows components to adapt without needing separate styles for each theme.
+
+## Using useTheme
+
+The `useTheme` hook makes it easy to apply and switch between named themes.
+
+```js
+import { useTheme } from 'ziko/hooks'
+
+const [vars, setTheme, getTheme] = useTheme(themes)
+```
+
+- `vars` provides access to theme variables.
+- `setTheme()` switches the active theme.
+- `getTheme()` returns the active theme name.
+
+You can then use these variables directly in your UI styles.
+
+## Interactive example
+
+Try switching between light and dark themes in the example below.
+
+import { Notebook } from '@zikojs/astro-notebook'
+
+<Notebook
+  cells={[
+    {
+      code: `import { tags } from 'ziko/dom'
+import { useTheme } from 'ziko/hooks'
+
+const themes = {
+  light: {
+    background: '#ffffff',
+    foreground: '#222222',
+    primary: '#155eef',
+    border: '#dddddd'
+  },
+  dark: {
+    background: '#181818',
+    foreground: '#f5f5f5',
+    primary: '#7c3aed',
+    border: '#444444'
+  },
+  ocean: {
+    background: '#e0f2fe',
+    foreground: '#0c3550',
+    primary: '#0369a1',
+    border: '#7dd3fc'
+  },
+  sunset: {
+    background: '#fff1e6',
+    foreground: '#512b24',
+    primary: '#c2410c',
+    border: '#fdba74'
+  }
+}
+
+const [vars, setTheme, getTheme] = useTheme(themes)
+
+const { section, div, h2, p, button } = tags
+
+section(
+  p('Switch between different themes.'),
+  div(
+    ...Object.keys(themes).map(name =>
+      button(name.charAt(0).toUpperCase() + name.slice(1))
+        .on('click', () => setTheme(name))
+    )
+  ).forEach(item => item.style({
+    cursor: 'pointer',
+    padding: '8px 12px',
+    margin: '4px',
+    background: vars.primary,
+    color: '#ffffff',
+    border: 'none',
+    borderRadius: '6px'
+  })),
+  p(() => 'Active theme: ' + getTheme())
+)
+.style({
+  padding: '24px',
+  borderRadius: '12px',
+  background: vars.background,
+  color: vars.foreground,
+  border: '1px solid ' + vars.border
+})
+`
+    }
+  ]}
+  showHeader={false}
+/>
+
+## Beyond named themes
+
+Not every application needs multiple predefined themes. ZikoJS also provides APIs for working with CSS variables and dynamic stylesheets.
+
+- `useCssVars` lets you manage CSS custom properties directly.
+- `createStyleSheet` lets you create and update stylesheets dynamically.
+- `useMediaQuery` lets you respond to media queries, including system color preferences.
+
+These APIs can be combined to build more flexible styling systems.
+
+## Best practices
+
+- Use semantic names for theme properties, such as `background`, `foreground`, and `primary`.
+- Keep a consistent set of properties across themes.
+- Let components consume theme variables instead of depending on specific theme names.
+- Consider respecting the user's system color preference.
+
+## See also
+
+- [useTheme](../api/hooks/use-theme/)
+- [useCssVars](../api/hooks/use-css-vars/)
+- [createStyleSheet](../api/hooks/create-style-sheet/)
+- [useMediaQuery](../api/hooks/use-media-query/)
