@@ -1,120 +1,183 @@
 ---
-title: UI | UIElement
-description: Learn how UIElement represents, manages, and composes UI elements in ZikoJS, including DOM manipulation, styling, attributes, and event handling.
+title: UIElement
+description: The core UI element abstraction in ZikoJS.
 sidebar:
-    label: UIElement
-    order: 0
+  label: UIElement
+  order: 0
 ---
 
-# UIElement
+`UIElement` is the fundamental building block of the ZikoJS UI system. It represents an individual DOM element and provides a unified interface for creating, composing, styling, and manipulating UI elements.
 
-**`UIElement`** is the fundamental building block of the ZikoJS UI system. It is the base class used to represent and manage UI elements, providing a unified interface for working with the DOM.
+It extends `UINode` and maintains a reference to its underlying DOM element. It also integrates with `UIStore` to manage its children as part of the ZikoJS UI structure.
 
-A `UIElement` encapsulates an element's underlying DOM representation and its associated behaviors, including styling, attributes, event handling, and child management.
-
-You can create a new UI element using the following syntax:
+## Import
 
 ```js
-const UI = new UIElement({ element });
+import { UIElement } from 'ziko'
 ```
 
-The `element` property accepts either an HTML tag name or an existing DOM element.
+## Best Practice
 
-Alternatively, you can use the [built-in UI elements](#built-in-ui-elements) provided by the ZikoJS UI module.
+Although `UIElement` can be instantiated directly, **the recommended approach for everyday UI development is to use the `tags` API**.
 
-## Core Capabilities
-
-`UIElement` provides a consistent API for managing UI elements, with support for:
-
-- **UI Composition:** Nesting UI elements within one another to build complex interfaces.
-- **Styling:** Applying and updating CSS styles using object notation.
-- **Attributes:** Managing HTML attributes and element properties.
-- **Event Handling:** Registering and managing DOM event listeners.
-- **DOM Manipulation:** Adding, removing, replacing, and modifying child elements.
-- **Element Access:** Working with the underlying DOM element when direct DOM access is needed.
-
-## UI Composition
-
-UI elements can be composed by nesting other `UIElement` instances or compatible content inside one another.
-
-This makes it possible to build complex interfaces from smaller, reusable building blocks.
+`tags` provides a concise, declarative way to create UI elements without manually instantiating `UIElement` for every element. It makes interfaces easier to read, compose, and maintain.
 
 ```js
-import { UIElement } from 'ziko';
+import { tags } from 'ziko/dom'
 
+const { div, h1, p, button } = tags
+
+const app = div(
+  h1('Hello ZikoJS'),
+  p('Build interfaces with a declarative API.'),
+  button('Get started')
+)
+```
+
+Use `UIElement` directly when you need lower-level control, need to wrap an existing DOM element, or are implementing custom DOM abstractions.
+
+For regular interface construction, prefer `tags`.
+
+## Constructor
+
+```ts
+new UIElement({
+  element,
+  name = '',
+  type = 'html',
+  autoMount,
+  props
+})
+```
+
+| Option | Description |
+| --- | --- |
+| `element` | An HTML tag name or an existing DOM element. |
+| `name` | An optional name associated with the element. |
+| `type` | Element namespace. Defaults to `'html'`. |
+| `autoMount` | Whether to mount the element automatically. Uses the configured default when omitted. |
+| `props` | Initial styles, attributes, and event handlers. |
+
+### Creating an element
+
+```js
 const container = new UIElement({
-    element: 'div'
-});
-
-const title = new UIElement({
-    element: 'h1'
-});
-
-title.textContent = 'Hello ZikoJS';
-
-container.append(title);
+  element: 'div'
+})
 ```
 
-## Styling
-
-`UIElement` supports object-based styling, allowing you to define multiple CSS properties in a single operation.
+The `element` option can also receive an existing DOM element:
 
 ```js
-const box = new UIElement({
-    element: 'div'
-});
+const existing = document.querySelector('#app')
 
-box.style({
-    backgroundColor: 'royalblue',
-    color: 'white',
-    padding: '1rem',
-    borderRadius: '8px'
-});
+const app = new UIElement({
+  element: existing
+})
 ```
 
-## Event Handling
+### Namespaces
 
-You can attach event listeners directly to UI elements.
+The `type` option determines the namespace used when creating an element from a tag name.
+
+```js
+const svg = new UIElement({
+  element: 'svg',
+  type: 'svg'
+})
+```
+
+ZikoJS supports the namespaces registered in its DOM namespace configuration. Unsupported namespace types throw an error.
+
+## Initial properties
+
+The `props` option allows you to initialize styles, attributes, and event handlers.
 
 ```js
 const button = new UIElement({
-    element: 'button'
-});
-
-button.textContent = 'Click me';
-
-button.on('click', () => {
-    console.log('Button clicked!');
-});
+  element: 'button',
+  props: {
+    style: {
+      padding: '10px',
+      backgroundColor: 'royalblue',
+      color: 'white'
+    },
+    attrs: {
+      type: 'button',
+      disabled: false
+    },
+    events: {
+      click: () => console.log('Clicked')
+    }
+  }
+})
 ```
 
-## DOM Manipulation
+The properties are parsed during initialization and applied through the corresponding `UIElement` APIs.
 
-`UIElement` provides methods for dynamically modifying the element tree.
+## Core API
+
+The `UIElement` API is organized into the following categories:
+
+| Category | Description |
+| --- | --- |
+| [Tags](../tags/) | Create UI elements declaratively using the `tags` API. |
+| [Properties](../uielement-properties/) | Access the underlying DOM element and UI structure. |
+| [Lifecycle](../uielement-lifecycle/) | Mount, unmount, destroy, and manage client-side behavior. |
+| [Composition](../uielement-composition/) | Add, insert, remove, and manage children. |
+| [Attributes](../uielement-attributes/) | Set, read, and remove DOM attributes. |
+| [Styling](../uielement-styling/) | Apply CSS styles and visibility changes. |
+| [Events](../uielement-events/) | Register, dispatch, and remove event listeners. |
+| [Querying](../uielement-querying/) | Search and traverse managed UI children. |
+
+## A complete example
+
+The following example uses `UIElement` directly to demonstrate how its core capabilities work together.
 
 ```js
-const parent = new UIElement({
-    element: 'div'
-});
+import { UIElement } from 'ziko'
+import { useState } from 'ziko/hooks'
 
-const child = new UIElement({
-    element: 'p'
-});
+const [count, setCount] = useState(0)
 
-parent.append(child);
-parent.remove(child);
+const output = new UIElement({
+  element: 'p'
+})
+
+output.append('Count: ', count)
+
+const button = new UIElement({
+  element: 'button'
+})
+
+button.setText('Increment')
+
+button.on('click', () => {
+  setCount(value => value + 1)
+})
+
+const app = new UIElement({
+  element: 'div',
+  props: {
+    style: {
+      padding: '1rem',
+      border: '1px solid #64748b',
+      borderRadius: '8px'
+    }
+  }
+})
+
+app.append(output, button)
+app.mount(document.body)
 ```
 
-## Built-in UI Elements
+The example combines element creation, reactive content, styling, event handling, and mounting.
 
-For convenience, ZikoJS provides built-in UI element constructors through its UI module.
+For most application code, the same interface can be constructed more concisely using `tags`.
 
-These constructors provide a more concise way to create UI elements without explicitly instantiating `UIElement` each time.
+## Related APIs
 
-They can be used to build interfaces declaratively while retaining the flexibility of the underlying UI system.
-
-## Underlying DOM Element
-
-A `UIElement` maintains a relationship with its underlying DOM element, allowing you to access native DOM functionality whenever necessary.
-
-This provides a balance between an abstraction for UI composition and the flexibility of direct DOM manipulation.
+- [UINode](../ui-node/) — The base abstraction for UI nodes.
+- [UIStore](../ui-store/) — The collection used to manage UI children.
+- [Tags](../tags/) — Declarative UI element creation.
+- [Chaining](../../../concepts/chaining/) — Method chaining in ZikoJS.

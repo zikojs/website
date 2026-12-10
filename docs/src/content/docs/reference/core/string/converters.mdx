@@ -1,0 +1,288 @@
+---
+title: String Converters
+description: Convert strings between camelCase, PascalCase, snake_case, hyphen-case, and CONSTANT_CASE.
+sidebar:
+  label: Converters
+  order: 1
+---
+
+String converters provide utilities for transforming strings between common naming conventions.
+
+They are useful when working with object keys, HTML attributes, CSS properties, configuration files, API responses, and identifiers.
+
+## Supported naming conventions
+
+| Convention | Example |
+|---|---|
+| camelCase | `helloWorld` |
+| PascalCase | `HelloWorld` |
+| snake_case | `hello_world` |
+| hyphen-case | `hello-world` |
+| CONSTANT_CASE | `HELLO_WORLD` |
+
+## Import
+
+Import the converters from `ziko/string/converters`:
+
+```js
+import * as converters from 'ziko/string/converters'
+```
+
+Alternatively, import individual functions:
+
+```js
+import {
+  camel2hyphencase,
+  camel2snakecase,
+  camel2pascalcase,
+  camel2constantcase
+} from 'ziko/string/converters'
+```
+
+
+## Interactive example
+
+The following notebook demonstrates the five groups of string converters. Each cell imports its own functions and logs the conversion results.
+
+import { Notebook } from '@zikojs/astro-notebook'
+
+<Notebook
+  cells={[
+    {
+      code: `import {
+  camel2hyphencase,
+  camel2snakecase,
+  camel2pascalcase,
+  camel2constantcase
+} from 'ziko/string/converters'
+
+const text = 'helloWorld'
+
+console.log('camelCase → hyphen-case:', camel2hyphencase(text))
+console.log('camelCase → snake_case:', camel2snakecase(text))
+console.log('camelCase → PascalCase:', camel2pascalcase(text))
+console.log('camelCase → CONSTANT_CASE:', camel2constantcase(text))`
+    },
+    {
+      code: `import {
+  pascal2snakecase,
+  pascal2hyphencase,
+  pascal2camelcase,
+  pascal2constantcase
+} from 'ziko/string/converters'
+
+const text = 'HelloWorld'
+
+console.log('PascalCase → snake_case:', pascal2snakecase(text))
+console.log('PascalCase → hyphen-case:', pascal2hyphencase(text))
+console.log('PascalCase → camelCase:', pascal2camelcase(text))
+console.log('PascalCase → CONSTANT_CASE:', pascal2constantcase(text))`
+    },
+    {
+      code: `import {
+  snake2camelcase,
+  snake2hyphencase,
+  snake2pascalcase,
+  snake2constantcase
+} from 'ziko/string/converters'
+
+const text = 'hello_world'
+
+console.log('snake_case → camelCase:', snake2camelcase(text))
+console.log('snake_case → hyphen-case:', snake2hyphencase(text))
+console.log('snake_case → PascalCase:', snake2pascalcase(text))
+console.log('snake_case → CONSTANT_CASE:', snake2constantcase(text))`
+    },
+    {
+      code: `import {
+  hyphen2camelcase,
+  hyphen2snakecase,
+  hyphen2pascalcase,
+  hyphen2constantcase
+} from 'ziko/string/converters'
+
+const text = 'hello-world'
+
+console.log('hyphen-case → camelCase:', hyphen2camelcase(text))
+console.log('hyphen-case → snake_case:', hyphen2snakecase(text))
+console.log('hyphen-case → PascalCase:', hyphen2pascalcase(text))
+console.log('hyphen-case → CONSTANT_CASE:', hyphen2constantcase(text))`
+    },
+    {
+      code: `import {
+  constant2camelcase,
+  constant2snakecase,
+  constant2pascalcase,
+  constant2hyphencase
+} from 'ziko/string/converters'
+
+const text = 'HELLO_WORLD'
+
+console.log('CONSTANT_CASE → camelCase:', constant2camelcase(text))
+console.log('CONSTANT_CASE → snake_case:', constant2snakecase(text))
+console.log('CONSTANT_CASE → PascalCase:', constant2pascalcase(text))
+console.log('CONSTANT_CASE → hyphen-case:', constant2hyphencase(text))`
+    }
+  ]}
+/>
+
+
+## API Reference
+
+### camelCase converters
+
+Convert camelCase strings into other naming conventions.
+
+| Function | Description |
+|---|---|
+| `camel2hyphencase(text?)` | Converts to hyphen-case. |
+| `camel2snakecase(text?)` | Converts to snake_case. |
+| `camel2pascalcase(text?)` | Converts to PascalCase. |
+| `camel2constantcase(text?)` | Converts to CONSTANT_CASE. |
+
+```js
+camel2hyphencase('helloWorld')
+// 'hello-world'
+
+camel2snakecase('helloWorld')
+// 'hello_world'
+
+camel2pascalcase('helloWorld')
+// 'HelloWorld'
+
+camel2constantcase('helloWorld')
+// 'HELLO_WORLD'
+```
+
+### PascalCase converters
+
+Convert PascalCase strings into other naming conventions.
+
+| Function | Description |
+|---|---|
+| `pascal2snakecase(text?)` | Converts to snake_case. |
+| `pascal2hyphencase(text?)` | Converts to hyphen-case. |
+| `pascal2camelcase(text?)` | Converts to camelCase. |
+| `pascal2constantcase(text?)` | Converts to CONSTANT_CASE. |
+
+```js
+pascal2snakecase('HelloWorld')
+// 'hello_world'
+
+pascal2hyphencase('HelloWorld')
+// 'hello-world'
+
+pascal2camelcase('HelloWorld')
+// 'helloWorld'
+
+pascal2constantcase('HelloWorld')
+// 'HELLO_WORLD'
+```
+
+### snake_case converters
+
+Convert snake_case strings into other naming conventions.
+
+| Function | Description |
+|---|---|
+| `snake2camelcase(text?)` | Converts to camelCase. |
+| `snake2hyphencase(text?)` | Converts to hyphen-case. |
+| `snake2pascalcase(text?)` | Converts to PascalCase. |
+| `snake2constantcase(text?)` | Converts to CONSTANT_CASE. |
+
+```js
+snake2camelcase('hello_world')
+// 'helloWorld'
+
+snake2hyphencase('hello_world')
+// 'hello-world'
+
+snake2pascalcase('hello_world')
+// 'HelloWorld'
+
+snake2constantcase('hello_world')
+// 'HELLO_WORLD'
+```
+
+### hyphen-case converters
+
+Convert hyphen-case strings into other naming conventions.
+
+| Function | Description |
+|---|---|
+| `hyphen2camelcase(text?)` | Converts to camelCase. |
+| `hyphen2snakecase(text?)` | Converts to snake_case. |
+| `hyphen2pascalcase(text?)` | Converts to PascalCase. |
+| `hyphen2constantcase(text?)` | Converts to CONSTANT_CASE. |
+
+```js
+hyphen2camelcase('hello-world')
+// 'helloWorld'
+
+hyphen2snakecase('hello-world')
+// 'hello_world'
+
+hyphen2pascalcase('hello-world')
+// 'HelloWorld'
+
+hyphen2constantcase('hello-world')
+// 'HELLO_WORLD'
+```
+
+### CONSTANT_CASE converters
+
+Convert CONSTANT_CASE strings into other naming conventions.
+
+| Function | Description |
+|---|---|
+| `constant2camelcase(text?)` | Converts to camelCase. |
+| `constant2snakecase(text?)` | Converts to snake_case. |
+| `constant2pascalcase(text?)` | Converts to PascalCase. |
+| `constant2hyphencase(text?)` | Converts to hyphen-case. |
+
+```js
+constant2camelcase('HELLO_WORLD')
+// 'helloWorld'
+
+constant2snakecase('HELLO_WORLD')
+// 'hello_world'
+
+constant2pascalcase('HELLO_WORLD')
+// 'HelloWorld'
+
+constant2hyphencase('HELLO_WORLD')
+// 'hello-world'
+```
+
+## Usage example
+
+String converters can be useful when transforming object keys between API naming conventions.
+
+```js
+import {
+  camel2snakecase,
+  snake2camelcase
+} from 'ziko/string/converters'
+
+const key = 'firstName'
+
+const apiKey = camel2snakecase(key)
+
+console.log(apiKey)
+// 'first_name'
+
+const property = snake2camelcase(apiKey)
+
+console.log(property)
+// 'firstName'
+```
+
+## Behavior
+
+- All converters accept an optional string argument.
+- Omitting the argument returns an empty string.
+- Single-word strings are supported.
+- Converters transform strings according to their specified source and target conventions.
+- These utilities are designed for conventional identifiers rather than arbitrary mixed-format text.
+- They do not provide comprehensive acronym-boundary detection.
+
