@@ -1,0 +1,340 @@
+---
+title: useDerived
+description: Create reactive values derived from one or more source states in ZikoJS.
+sidebar:
+  label: useDerived
+  order: 2
+---
+
+`useDerived` creates a reactive value from one or more existing state getters. It recalculates the derived value whenever a source changes, keeping dependent computations synchronized.
+
+It is useful for computed values, combining multiple states, and building reactive data flows without manually synchronizing dependent values.
+
+## Import
+
+```js
+import { useDerived } from 'ziko/hooks'
+```
+
+You will commonly use it alongside `useState`:
+
+```js
+import { useState, useDerived } from 'ziko/hooks'
+```
+
+## Basic usage
+
+`useDerived` accepts two arguments:
+
+- **`deriveFn`**: A function that computes the derived value.
+- **`sources`**: An array of state getters used as inputs to the computation.
+
+The source values are passed to `deriveFn` as positional arguments, in the same order as they appear in the `sources` array.
+
+```js
+const [count, setCount] = useState(5)
+
+const doubled = useDerived(
+  value => value * 2,
+  [count]
+)
+
+console.log(doubled().value) // 10
+```
+
+The returned value is a state getter. Read its current value using `.value`:
+
+```js
+doubled().value
+```
+
+Unlike `useState`, `useDerived` does not return a setter. Its value is calculated from its source states.
+
+## Reactivity
+
+A derived value automatically updates when one of its source states changes.
+
+You do not need to manually recalculate or synchronize it.
+
+```js
+const [count, setCount] = useState(2)
+
+const doubled = useDerived(
+  value => value * 2,
+  [count]
+)
+
+console.log(doubled().value) // 4
+
+setCount(5)
+
+console.log(doubled().value) // 10
+```
+
+The derivation function runs initially and whenever a source notifies its subscribers. The derived getter always exposes the latest calculated value.
+
+## Multiple sources
+
+You can derive a value from multiple states. Each source is passed to the derivation function as a separate argument.
+
+```js
+const [price, setPrice] = useState(10)
+const [quantity, setQuantity] = useState(3)
+
+const total = useDerived(
+  (price, quantity) => price * quantity,
+  [price, quantity]
+)
+
+console.log(total().value) // 30
+
+setPrice(15)
+
+console.log(total().value) // 45
+
+setQuantity(4)
+
+console.log(total().value) // 60
+```
+
+The order of the source getters determines the order of the arguments received by `deriveFn`.
+
+## Working with objects and arrays
+
+Source states can contain objects and arrays. The derivation function receives the current source value, allowing you to compute values from their properties or elements.
+
+### Object values
+
+```js
+const [user, setUser] = useState({
+  name: 'Zakaria',
+  age: 24
+})
+
+const userName = useDerived(
+  user => user.name,
+  [user]
+)
+
+console.log(userName().value) // 'Zakaria'
+
+setUser({
+  name: 'Alex',
+  age: 28
+})
+
+console.log(userName().value) // 'Alex'
+```
+
+### Array values
+
+```js
+const [numbers, setNumbers] = useState([1, 2, 3])
+
+const sum = useDerived(
+  values => values.reduce((total, value) => total + value, 0),
+  [numbers]
+)
+
+console.log(sum().value) // 6
+
+setNumbers([1, 2, 3, 4])
+
+console.log(sum().value) // 10
+```
+
+The derivation is recalculated when the source state updates. These examples replace the source object or array; they do not imply automatic tracking of arbitrary nested mutations.
+
+## Using derived states in UIElement
+
+Like other state getters, a derived getter can be passed directly to a UIElement. ZikoJS tracks the binding and updates the affected DOM node when the derived value changes.
+
+```js
+import { useState, useDerived } from 'ziko/hooks'
+import { tags } from 'ziko/dom'
+
+const { div, p, button } = tags
+
+const [count, setCount] = useState(0)
+
+const doubled = useDerived(
+  value => value * 2,
+  [count]
+)
+
+const app = div(
+  p('Count: ', count),
+  p('Doubled: ', doubled),
+  button('Increment').on('click', () => {
+    setCount(value => value + 1)
+  })
+)
+```
+
+Updating `count` automatically updates both bindings. The derived value does not need to be assigned manually to the UI.
+
+## Chaining derived states
+
+A derived state can also be used as the source of another derived state. This allows you to build chains of dependent computations.
+
+```js
+const [count, setCount] = useState(2)
+
+const doubled = useDerived(
+  value => value * 2,
+  [count]
+)
+
+const squared = useDerived(
+  value => value ** 2,
+  [doubled]
+)
+
+console.log(doubled().value) // 4
+console.log(squared().value) // 16
+
+setCount(3)
+
+console.log(doubled().value) // 6
+console.log(squared().value) // 36
+```
+
+When the original state changes, the update propagates through the derived states.
+
+## Subscribing to derived values
+
+A derived getter exposes `_subscribe(callback)`, just like a regular state getter.
+
+The callback receives the new derived value whenever that value changes. The method returns an unsubscribe function.
+
+```js
+const [count, setCount] = useState(1)
+
+const doubled = useDerived(
+  value => value * 2,
+  [count]
+)
+
+const unsubscribe = doubled()._subscribe(value => {
+  console.log('Doubled value:', value)
+})
+
+setCount(3) // Doubled value: 6
+setCount(5) // Doubled value: 10
+
+unsubscribe()
+
+setCount(7) // No notification
+```
+
+You can register multiple subscribers. Each subscriber is notified when the derived value changes, and unsubscribing one does not remove the others.
+
+## Avoiding unnecessary notifications
+
+`useDerived` compares the newly computed value with its previous value using `Object.is`.
+
+If the result has not changed, subscribers are not notified.
+
+For example, the following derived state calculates whether a number is even:
+
+```js
+const [count, setCount] = useState(2)
+
+const isEven = useDerived(
+  value => value % 2 === 0,
+  [count]
+)
+
+const unsubscribe = isEven()._subscribe(value => {
+  console.log('Even:', value)
+})
+
+setCount(4) // No notification: still true
+setCount(5) // Even: false
+setCount(7) // No notification: still false
+setCount(8) // Even: true
+```
+
+This avoids unnecessary downstream updates when a source changes but the computed result remains the same.
+
+The comparison follows `Object.is` semantics:
+
+- `NaN` is considered equal to `NaN`.
+- `0` and `-0` are considered different.
+- Objects and arrays are compared by reference.
+
+## Interactive example
+
+The following example combines multiple source states to calculate a shopping cart total. Change the price or quantity to see the derived value update automatically.
+
+import { Notebook } from '@zikojs/astro-notebook'
+
+<Notebook
+  cells={[
+    {
+      type: 'code',
+      code: `import { useState, useDerived } from 'ziko/hooks'
+import { tags } from 'ziko/dom'
+
+const { div, h3, p, button } = tags
+
+const [price, setPrice] = useState(10)
+const [quantity, setQuantity] = useState(2)
+
+const total = useDerived(
+  (price, quantity) => price * quantity,
+  [price, quantity]
+)
+
+div(
+  h3('Shopping cart'),
+  p('Price: ', price),
+  button('Increase price').on('click', () => {
+    setPrice(value => value + 1)
+  }),
+  p('Quantity: ', quantity),
+  button('Increase quantity').on('click', () => {
+    setQuantity(value => value + 1)
+  }),
+  p('Total: ', total)
+)
+      `
+    }
+  ]}
+/>
+
+
+## API reference
+
+### Signature
+
+```ts
+function useDerived<T>(
+  deriveFn: (...values: any[]) => T,
+  sources: Array<StateGetter<any>>
+): StateGetter<T>
+```
+
+### Parameters
+
+| Parameter | Description |
+| --- | --- |
+| `deriveFn` | Function used to compute the derived value. |
+| `sources` | Array of source state getters. |
+
+### Return value
+
+Returns a state getter containing the latest derived value.
+
+| Member | Description |
+| --- | --- |
+| `getter().value` | Reads the current derived value. |
+| `getter()._subscribe(callback)` | Subscribes to changes and returns an unsubscribe function. |
+
+The returned getter is recognized as a ZikoJS state getter and can be used directly in reactive UI bindings or as a source for another `useDerived`.
+
+## Related
+
+- [useState](/reference/hooks/use-state/)
+- [useReactive](/reference/hooks/use-reactive/)
+- [UIElement](/reference/ui/ui-element/)
