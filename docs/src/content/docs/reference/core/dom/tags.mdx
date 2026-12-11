@@ -1,0 +1,148 @@
+---
+title: UI | tags
+description: Create UIElement instances using the dynamic tags factory.
+sidebar:
+  label: tags
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components'
+
+`tags` is a dynamic factory for creating `UIElement` instances.
+
+Each property access (`tags.div`, `tags.span`, `tags.img`, etc.) is resolved at runtime and returns a function that creates a `UIElement` associated with the requested tag name.
+
+This provides a concise alternative to repeatedly calling the `UIElement` constructor.
+
+## Basic usage
+
+Import `tags` and access the desired element factory.
+
+```js
+import { tags } from 'ziko/dom'
+
+const { a, span, div, img } = tags
+
+const link = a()
+const text = span()
+const container = div()
+const image = img()
+```
+
+Each factory creates a new `UIElement`.
+
+The previous example is equivalent to:
+
+```js
+import { UIElement } from 'ziko'
+
+const link = new UIElement({
+    element: 'a'
+})
+
+const text = new UIElement({
+    element: 'span'
+})
+
+const container = new UIElement({
+    element: 'div'
+})
+
+const image = new UIElement({
+    element: 'img'
+})
+```
+
+## Features
+
+### Dynamic tag resolution
+
+Tag factories are resolved dynamically through property access. You don't need to import or define a factory for every HTML tag individually.
+
+```js
+const { header, main, section, article, footer } = tags
+
+const page = header(
+    main(
+        section(
+            article()
+        )
+    ),
+    footer()
+)
+```
+
+### Custom tag support
+
+Property names are automatically normalized, allowing underscores to represent hyphens in tag names.
+
+For example:
+
+```js
+const customElement = tags.custom_element()
+```
+
+This creates an element named `custom-element`.
+
+This convention is useful for custom elements and tag names containing hyphens.
+
+### HTML and SVG support
+
+`tags` supports both HTML and SVG elements.
+
+HTML and SVG elements are handled differently internally, with automatic namespace resolution and the appropriate creation logic applied at runtime.
+
+```js
+const { div, svg } = tags
+
+const container = div()
+
+const graphic = svg.svg(
+    svg.circle({
+        cx: 50,
+        cy: 50,
+        r: 40
+    })
+)
+```
+
+The SVG factories create elements in the SVG namespace rather than the HTML namespace.
+
+## Creating elements vs. wrapping existing DOM nodes
+
+`tags` creates new elements. It does not convert an existing DOM node into a `UIElement`.
+
+To wrap an existing DOM element, use the `UIElement` constructor.
+
+```js
+import { UIElement } from 'ziko'
+
+const img1 = document.getElementById('img1')
+
+const zikojsImg1 = new UIElement({
+    element: img1
+})
+```
+
+<Aside type="tip" title="When to use each API">
+
+- Use `tags` when creating new UI elements.
+- Use `new UIElement({ element })` when working with an existing DOM node.
+
+</Aside>
+
+## API summary
+
+| API | Purpose |
+| --- | --- |
+| `tags.div()` | Creates a new HTML `div`. |
+| `tags.span()` | Creates a new HTML `span`. |
+| `tags.custom_element()` | Creates a custom element named `custom-element`. |
+| `tags.svg.circle()` | Creates an SVG `circle`. |
+| `new UIElement({ element })` | Creates a `UIElement` around an existing DOM element or a specified tag. |
+
+## Related concepts
+
+- [UIElement](../uielement/) : Understand the core UI element abstraction.
+- [Composition](../uielement/composition/) : Compose elements into UI trees.
+- [JSX Without a Virtual DOM](../../concepts/jsx-without-a-virtual-dom/) : Explore the JSX integration.

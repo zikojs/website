@@ -1,0 +1,268 @@
+---
+title: UIElement | Styling
+description: Apply static and reactive CSS styles to UIElement instances.
+sidebar:
+  label: UIElement Styling
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components'
+import { Notebook } from '@zikojs/astro-notebook'
+
+`UIElement` provides methods for applying CSS styles directly to its underlying DOM element.
+
+Styles can be supplied as an object, and individual style properties can be connected to reactive state getters.
+
+## Applying styles
+
+### `style(styles)`
+
+Applies CSS properties using an object.
+
+```js id="x6j2zg"
+const box = new UIElement({
+    element: 'div'
+})
+
+box.style({
+    backgroundColor: 'royalblue',
+    color: 'white',
+    padding: '1rem',
+    borderRadius: '8px'
+})
+```
+
+CSS properties use JavaScript-style camel case.
+
+```js id="x7t0yw"
+box.style({
+    marginTop: '1rem',
+    fontSize: '18px',
+    borderWidth: '1px'
+})
+```
+
+The method assigns values to the underlying native `element.style` object.
+
+Returns the current `UIElement`.
+
+## Reactive styles
+
+`style()` supports `StateGetter` values.
+
+When a getter is provided, ZikoJS applies its current value and subscribes to subsequent changes.
+
+```js id="r9n2qk"
+import { useState } from 'ziko/hooks'
+
+const [color, setColor] = useState('royalblue')
+
+const box = new UIElement({
+    element: 'div'
+})
+
+box.style({
+    color,
+    padding: '1rem'
+})
+
+setColor('tomato')
+```
+
+The `color` style is updated automatically when the state changes.
+
+Static and reactive properties can be combined in the same style object.
+
+```js id="u7j3pk"
+box.style({
+    color,
+    backgroundColor: '#f1f5f9',
+    padding: '1rem',
+    borderRadius: '8px'
+})
+```
+
+<Aside type="tip" title="Fine-grained updates">
+
+Reactive style properties are subscribed to individually. Updating one state getter updates its corresponding style property without requiring you to reapply the entire style object.
+
+</Aside>
+
+## Setting dimensions
+
+### `size(width, height)`
+
+Sets the element's width and height.
+
+```js id="a3k5fz"
+box.size('200px', '100px')
+```
+
+The method uses the styling API internally, so reactive values are supported.
+
+```js id="n8y2vj"
+const [width, setWidth] = useState('200px')
+
+box.size(width, '100px')
+
+setWidth('300px')
+```
+
+The width updates automatically when the state changes.
+
+Returns the current `UIElement`.
+
+## Visibility
+
+### `hide()`
+
+Hides the element by setting its native `hidden` property to `true`.
+
+```js id="c8w4mk"
+box.hide()
+```
+
+Returns the current `UIElement`.
+
+### `show()`
+
+Makes the element visible by setting its native `hidden` property to `false`.
+
+```js id="f2q7wp"
+box.show()
+```
+
+Returns the current `UIElement`.
+
+<Aside type="note" title="Native visibility property">
+
+`hide()` and `show()` use the DOM element's native `hidden` property rather than modifying its CSS `display` style.
+
+</Aside>
+
+## Method chaining
+
+Styling methods can be chained with other `UIElement` methods.
+
+```js id="h4p6xz"
+const panel = new UIElement({
+    element: 'div'
+})
+    .style({
+        padding: '1rem',
+        backgroundColor: '#f1f5f9',
+        borderRadius: '8px'
+    })
+    .size('300px', '200px')
+```
+
+Since these methods return the current `UIElement`, you can combine styling with composition and other element operations.
+
+## Interactive example
+
+The following example combines reactive styling, dimensions, and visibility controls.
+
+Change the color and width to see the styles update automatically.
+
+<Notebook
+    cells={[
+        {
+            type: 'code',
+            code: `import { useState } from 'ziko/hooks'
+import { tags } from 'ziko/dom'
+
+const { div, button, p } = tags
+
+const [color, setColor] = useState('royalblue')
+const [width, setWidth] = useState('200px')
+
+const box = div('Reactive styling')
+    .style({
+        color: 'white',
+        backgroundColor: color,
+        padding: '1rem',
+        borderRadius: '8px',
+        textAlign: 'center',
+        transition: 'background-color 0.2s, width 0.2s'
+    })
+    .size(width, '100px')
+
+const colorButtons = div(
+    button('Royal blue').on('click', () => {
+        setColor('royalblue')
+    }),
+    button('Tomato').on('click', () => {
+        setColor('tomato')
+    }),
+    button('Seagreen').on('click', () => {
+        setColor('seagreen')
+    })
+).style({
+    display: 'flex',
+    gap: '8px',
+    flexWrap: 'wrap'
+})
+
+const widthButtons = div(
+    button('200px').on('click', () => {
+        setWidth('200px')
+    }),
+    button('300px').on('click', () => {
+        setWidth('300px')
+    }),
+    button('400px').on('click', () => {
+        setWidth('400px')
+    })
+).style({
+    display: 'flex',
+    gap: '8px',
+    flexWrap: 'wrap'
+})
+
+const visibilityButtons = div(
+    button('Hide').on('click', () => {
+        box.hide()
+    }),
+    button('Show').on('click', () => {
+        box.show()
+    })
+).style({
+    display: 'flex',
+    gap: '8px'
+})
+
+div(
+    p('Background color'),
+    colorButtons,
+    p('Width'),
+    widthButtons,
+    p('Visibility'),
+    visibilityButtons,
+    box
+).style({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '12px'
+})`
+        }
+    ]}
+/>
+
+## API summary
+
+| Method | Description | Returns |
+| --- | --- | --- |
+| `style(styles)` | Applies static or reactive CSS properties. | `UIElement` |
+| `size(width, height)` | Sets width and height, supporting reactive values. | `UIElement` |
+| `hide()` | Sets the native `hidden` property to `true`. | `UIElement` |
+| `show()` | Sets the native `hidden` property to `false`. | `UIElement` |
+
+## Notes
+
+- `style()` assigns values to the native `element.style` object.
+- Reactive style values are subscribed to individually.
+- `size()` delegates to `style()`.
+- `hide()` and `show()` use the native `hidden` property.
+- Styling methods return the current `UIElement`, allowing method chaining.
+
+See [Attributes](../attributes/) for reactive DOM attributes and [Chaining](../../../concepts/chaining/) for more examples of method chaining.

@@ -1,0 +1,220 @@
+---
+title: UIElement | Attributes
+description: Set, read, and remove DOM attributes with UIElement.
+sidebar:
+  label: UIElement Attributes
+  order: 3
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+import { Notebook } from '@zikojs/astro-notebook'
+
+# Attributes
+
+`UIElement` provides a unified API for managing attributes on its underlying DOM element.
+
+The attribute API supports individual attributes, multiple attributes, namespaced attributes, and reactive state getters.
+
+## Setting attributes
+
+### `setAttr(name, value)`
+
+Sets an attribute on the underlying DOM element.
+
+```js id="x2h8fa"
+const box = new UIElement({
+  element: 'div'
+})
+
+box.setAttr('id', 'main')
+```
+
+The method also accepts an object containing multiple attributes:
+
+```js id="g9p2kd"
+box.setAttr({
+  id: 'main',
+  title: 'Main container',
+  'data-status': 'ready',
+  'aria-label': 'Main content'
+})
+```
+
+Returns the current `UIElement`, allowing method chaining.
+
+<Tabs>
+  <TabItem label="Individual attributes">
+    ```js
+    box.setAttr('id', 'main')
+    box.setAttr('title', 'Main container')
+    ```
+  </TabItem>
+  <TabItem label="Multiple attributes">
+    ```js
+    box.setAttr({
+      id: 'main',
+      title: 'Main container',
+      'data-status': 'ready'
+    })
+    ```
+  </TabItem>
+</Tabs>
+
+## Reactive attributes
+
+`setAttr()` supports `StateGetter` values.
+
+When a state getter is supplied, the attribute is initialized with its current value and updated whenever the state changes.
+
+```js id="7m4q2v"
+import { useState } from 'ziko/hooks'
+
+const [status, setStatus] = useState('ready')
+
+const box = new UIElement({
+  element: 'div'
+})
+
+box.setAttr('data-status', status)
+
+setStatus('loading')
+```
+
+The `data-status` attribute now reflects the latest state value.
+
+Reactive getters can also be supplied in an object:
+
+```js id="8xk4mv"
+box.setAttr({
+  'data-status': status
+})
+```
+
+<Aside type="tip" title="Automatic updates">
+
+You do not need to manually call `setAttr()` every time the state changes. Passing a `StateGetter` establishes a reactive binding between the state and the DOM attribute.
+
+</Aside>
+
+### Interactive example
+
+The following example binds a state getter to a `data-status` attribute. Use the buttons to update the state and inspect the resulting attribute.
+
+<Notebook
+  cells={[
+    {
+      type: 'code',
+      code: `
+import { useState } from 'ziko/hooks'
+import { tags } from 'ziko/dom'
+
+const { div, button, p } = tags
+
+const [status, setStatus] = useState('ready')
+
+const box = div('Current status: ', status).style({
+  padding: '16px',
+  border: '1px solid #64748b',
+  borderRadius: '8px',
+  marginBottom: '12px'
+})
+
+box.setAttr('data-status', status)
+
+const ready = button('Ready').on('click', () => {
+  setStatus('ready')
+})
+
+const loading = button('Loading').on('click', () => {
+  setStatus('loading')
+})
+
+const success = button('Success').on('click', () => {
+  setStatus('success')
+})
+
+div(
+  ready,
+  loading,
+  success,
+  box
+)
+      `
+    }
+  ]}
+/>
+
+Open DevTools to watch the `data-status` attribute change on the element in the cell above.
+
+## Attribute naming
+
+ZikoJS supports namespaced attributes through its attribute namespace configuration.
+
+The `attr` getter also normalizes `data-*` and `aria-*` names when reading attributes.
+
+```js id="9x6j5r"
+box.setAttr('data-user-id', '42')
+
+console.log(box.attr.dataUserId)
+```
+
+For namespaced attributes, use the appropriate qualified attribute name supported by the namespace configuration.
+
+## Removing attributes
+
+### `removeAttr(...attributes)`
+
+Removes one or more attributes.
+
+```js id="n4p7vz"
+box.removeAttr('title')
+```
+
+Multiple attributes can be removed together:
+
+```js id="5q8x2j"
+box.removeAttr('id', 'data-status')
+```
+
+Namespaced attributes are removed using their registered namespace.
+
+Returns the current `UIElement`, allowing method chaining.
+
+## Reading attributes
+
+Use the `attr` property to access an attribute:
+
+```js id="z8k3qw"
+const id = box.attr.id
+const status = box.attr.dataStatus
+```
+
+Use the `in` operator to check whether an attribute exists:
+
+```js id="j4m9xv"
+if ('id' in box.attr) {
+  console.log('The element has an id')
+}
+```
+
+For native DOM attribute operations, you can also access `element` directly:
+
+```js id="p2v6nb"
+box.element.getAttribute('id')
+box.element.hasAttribute('id')
+```
+
+## API summary
+
+| API | Description | Returns |
+| --- | --- | --- |
+| `setAttr(name, value)` | Sets one attribute. | `UIElement` |
+| `setAttr(object)` | Sets multiple attributes. | `UIElement` |
+| `removeAttr(...attributes)` | Removes one or more attributes. | `UIElement` |
+| `attr` | Reads attributes through the normalized attribute getter. | Attribute value |
+
+## Related APIs
+
+- [Properties](../properties/) — The `attr` property.
+- [Styling](../styling/) — Manage CSS styles.
+- [Reactivity](../../../guides/reactivity/) — Work with reactive state getters.
