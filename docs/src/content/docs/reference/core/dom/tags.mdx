@@ -93,12 +93,12 @@ This convention is useful for custom elements and tag names containing hyphens.
 HTML and SVG elements are handled differently internally, with automatic namespace resolution and the appropriate creation logic applied at runtime.
 
 ```js
-const { div, svg } = tags
+const { div, svg, circle } = tags
 
 const container = div()
 
-const graphic = svg.svg(
-    svg.circle({
+const graphic = svg(
+    circle({
         cx: 50,
         cy: 50,
         r: 40

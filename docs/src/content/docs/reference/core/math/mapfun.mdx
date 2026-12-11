@@ -1,0 +1,469 @@
+---
+title: Mapfun | Extended Array Programming
+description: Transform nested data structures, collections, and specialized values with mapfun.
+sidebar:
+    label: mapfun
+    order: 0
+---
+
+`mapfun` is a utility from `ziko/math` for applying functions recursively to values inside nested data structures.
+
+It provides a unified way to transform primitives, arrays, objects, TypedArrays, Sets, and Maps without manually implementing traversal logic.
+
+Rather than writing separate loops for each data structure, you provide a callback and let `mapfun` handle the traversal.
+
+`mapfun` is also one of the foundations of **Extended Array Programming (EAP)** in ZikoJS, a functional approach to transforming nested and heterogeneous data structures.
+
+## The Problem
+
+JavaScript's built-in mathematical functions generally operate on individual values.
+
+For example:
+
+```js
+Math.sqrt(25)       // 5
+Math.sqrt([4, 9])   // NaN
+```
+
+Passing an array directly to `Math.sqrt()` does not apply the function to each element.
+
+The same limitation applies to nested arrays and objects. Without a recursive transformation utility, you need to implement traversal manually:
+
+```js
+const values = [1, 4, 9, [16, 25], { x: 36, y: 49 }]
+
+const result = values.map(value => {
+    if (Array.isArray(value)) {
+        return value.map(Math.sqrt)
+    }
+
+    if (typeof value === 'object' && value !== null) {
+        return Object.fromEntries(
+            Object.entries(value).map(([key, value]) => [
+                key,
+                Math.sqrt(value)
+            ])
+        )
+    }
+
+    return Math.sqrt(value)
+})
+```
+
+This becomes increasingly cumbersome when structures contain multiple levels of nesting or different collection types.
+
+`mapfun` provides a more general solution.
+
+## Basic Usage
+
+Import `mapfun` from `ziko/math`:
+
+```js
+import { mapfun } from 'ziko/math'
+```
+
+Its signature is:
+
+```js
+mapfun(callback, ...values)
+```
+
+The callback defines the transformation, while `mapfun` handles the traversal of supported values.
+
+### Transforming a Primitive
+
+When a single primitive value is provided, `mapfun` returns the transformed value directly.
+
+```js
+import { mapfun } from 'ziko/math'
+
+const result = mapfun(x => x * 2, 5)
+
+console.log(result) // 10
+```
+
+### Multiple Arguments
+
+When multiple values are provided, `mapfun` applies the callback to each argument and returns an array of results.
+
+```js
+import { mapfun } from 'ziko/math'
+
+const result = mapfun(x => x * 2, 2, 3, 4)
+
+console.log(result) // [4, 6, 8]
+```
+
+### Nested Arrays
+
+`mapfun` recursively traverses nested arrays, applying the callback to their individual values while preserving their structure.
+
+```js
+import { mapfun } from 'ziko/math'
+
+const result = mapfun(
+    x => x + 1,
+    [1, [2, [3, 4]], 5]
+)
+
+console.log(result)
+// [2, [3, [4, 5]], 6]
+```
+
+### Plain Objects
+
+`mapfun` also recursively transforms values inside plain objects. Nested objects and arrays are handled using the same mechanism.
+
+```js
+import { mapfun } from 'ziko/math'
+
+const input = {
+    a: 1,
+    b: {
+        c: 2,
+        d: [3, 4]
+    }
+}
+
+const result = mapfun(x => x + 1, input)
+
+console.log(result)
+// {
+//     a: 2,
+//     b: {
+//         c: 3,
+//         d: [4, 5]
+//     }
+// }
+```
+
+## Supported Data Structures
+
+`mapfun` supports several JavaScript data structures beyond ordinary arrays and objects.
+
+### TypedArrays
+
+TypedArrays are transformed element by element while preserving their typed-array representation.
+
+```js
+import { mapfun } from 'ziko/math'
+
+const values = Float32Array.from([1, 2, 3])
+
+const result = mapfun(x => x * 10, values)
+
+console.log(result)
+// Float32Array [10, 20, 30]
+```
+
+### Sets
+
+`mapfun` can apply a callback to the values of a Set and return a new Set.
+
+```js
+import { mapfun } from 'ziko/math'
+
+const values = new Set([1, 2, 3])
+
+const result = mapfun(x => x * 2, values)
+
+console.log(result)
+// Set {2, 4, 6}
+```
+
+### Maps
+
+For Maps, `mapfun` transforms the values while keeping the original keys intact.
+
+```js
+import { mapfun } from 'ziko/math'
+
+const values = new Map([
+    ['a', 1],
+    ['b', 2]
+])
+
+const result = mapfun(x => x * 10, values)
+
+console.log(result)
+// Map {
+//     'a' => 10,
+//     'b' => 20
+// }
+```
+
+### Summary
+
+| Data structure | Transformation behavior |
+| --- | --- |
+| Primitive | Applies the callback directly |
+| Multiple arguments | Transforms each argument and returns an array |
+| Array | Recursively transforms elements |
+| TypedArray | Transforms elements and preserves the typed-array type |
+| Set | Transforms values and returns a Set |
+| Map | Transforms values while preserving keys |
+| Plain object | Recursively transforms property values |
+
+## Applying Custom Functions
+
+The callback can be any function that accepts an individual value and returns a transformed value.
+
+For example, create a reusable function to double values:
+
+```js
+import { mapfun } from 'ziko/math'
+
+const double = (...x) => mapfun(
+    value => value * 2,
+    ...x
+)
+
+const result = double(
+    1,
+    2,
+    [3, 4],
+    { x: 5, y: [6, 7] }
+)
+
+console.log(result)
+// [2, 4, [6, 8], { x: 10, y: [12, 14] }]
+```
+
+The callback can also return values of a different type:
+
+```js
+import { mapfun } from 'ziko/math'
+
+const format = (...x) => mapfun(
+    value => value.toFixed(2),
+    ...x
+)
+
+const result = format(
+    1.234,
+    [2.345, 3.456],
+    { x: 4.567 }
+)
+
+console.log(result)
+// ['1.23', ['2.35', '3.46'], { x: '4.57' }]
+```
+
+## Specialized Values and `apply_fun`
+
+Not every object should be treated as an ordinary collection.
+
+Some objects represent specialized values whose properties are internal components of a single logical value. Examples include complex numbers and matrices.
+
+Recursively processing these objects as ordinary plain objects would not necessarily preserve their semantics.
+
+ZikoJS provides `apply_fun` alongside `mapfun` to handle such values.
+
+Import it from the mapfun module:
+
+```js
+import { apply_fun } from 'ziko/math/mapfun'
+```
+
+Its signature is:
+
+```js
+apply_fun(value, callback)
+```
+
+Unlike `mapfun`, which handles recursive traversal of supported structures, `apply_fun` applies a transformation to a value, including supported specialized objects.
+
+### Complex Numbers
+
+A complex number can be represented as:
+
+\[
+z = a + bi
+\]
+
+where `a` is the real component and `b` is the imaginary component.
+
+A complex number object may expose these components through properties:
+
+```js
+{
+    a: 2,
+    b: 4,
+    isComplex() {
+        return true
+    }
+}
+```
+
+`apply_fun` recognizes complex values through their `isComplex()` method. It applies the callback to their components and reconstructs the result using the original constructor.
+
+For example:
+
+```js
+import { apply_fun } from 'ziko/math/mapfun'
+
+const result = apply_fun(
+    complexNumber,
+    x => x + 1
+)
+```
+
+The transformation is applied to both components, and the resulting complex value retains its specialized representation.
+
+### Matrices
+
+The same principle applies to matrices.
+
+A matrix represents a structured mathematical value, not simply an ordinary object containing properties.
+
+`apply_fun` recognizes matrix values through `isMatrix()` and applies the callback to their matrix elements while preserving the matrix dimensions and reconstructing the result.
+
+```js
+import { apply_fun } from 'ziko/math/mapfun'
+
+const result = apply_fun(
+    matrix,
+    x => x / 2
+)
+```
+
+This allows operations to work with specialized numeric structures without requiring callers to manually extract and rebuild their internal representation.
+
+### `mapfun` and `apply_fun`
+
+The two utilities have complementary responsibilities:
+
+| Utility | Responsibility |
+| --- | --- |
+| `mapfun` | Recursively traverses supported data structures and applies transformations |
+| `apply_fun` | Applies a transformation to a value, including supported specialized mathematical objects |
+
+This distinction is important when building mathematical utilities. Traversal and value-specific behavior do not need to be implemented in the same function.
+
+## Interactive Examples
+
+The following examples demonstrate primitive transformations, recursive traversal, and custom callbacks.
+
+import { Notebook } from '@zikojs/astro-notebook'
+
+<Notebook cells={[
+    {
+        type: 'code',
+        order: 0,
+        code: `import { mapfun } from 'ziko/math'
+
+const result = mapfun(x => x * 2, 5)
+
+console.log(result)`
+    },
+    {
+        type: 'code',
+        order: 1,
+        code: `import { mapfun } from 'ziko/math'
+
+const result = mapfun(
+    x => x + 1,
+    [1, [2, [3, 4]], 5]
+)
+
+console.log(result)`
+    },
+    {
+        type: 'code',
+        order: 2,
+        code: `import { mapfun } from 'ziko/math'
+
+const values = new Map([
+    ['a', 1],
+    ['b', 2]
+])
+
+const result = mapfun(x => x * 10, values)
+
+console.log(result)`
+    },
+    {
+        type: 'code',
+        order: 3,
+        code: `import { mapfun } from 'ziko/math'
+
+const double = (...x) => mapfun(
+    value => value * 2,
+    ...x
+)
+
+const result = double(
+    1,
+    2,
+    [3, 4],
+    { x: 5, y: [6, 7] }
+)
+
+console.log(result)`
+    }
+]} />
+
+## Extended Array Programming
+
+`mapfun` is a practical implementation of the ideas behind **Extended Array Programming (EAP)**.
+
+Traditional array programming focuses on applying operations element-wise to arrays. Extended Array Programming generalizes this idea to nested and heterogeneous data structures.
+
+Rather than limiting transformations to flat arrays, EAP provides a functional approach to recursively transforming values while preserving the organization of supported structures.
+
+Its main ideas include:
+
+- **Recursive transformations:** Operations can be applied to deeply nested structures.
+- **Structural preservation:** Supported data structures retain their organization and representation.
+- **Higher-order functions:** Callbacks define the operation applied to individual values.
+- **Specialized values:** Mathematical types can retain their own semantics through dedicated transformation logic.
+- **Composability:** The same transformation mechanism can be reused to build higher-level utilities.
+
+### The Relationship Between EAP, mapfun, and Numz
+
+The relationship can be represented as:
+
+```text
+Extended Array Programming
+            |
+            v
+         mapfun
+       (ziko/math)
+            |
+            v
+          Numz
+    (Mathematical utilities)
+```
+
+`mapfun` provides the recursive transformation mechanism in ZikoJS. [Numz](https://github.com/zikojs/numz) builds on top of it to provide mathematical utilities that work with nested values and specialized numeric types.
+
+For example, Numz provides a cosine function that handles both ordinary numbers and complex numbers:
+
+```js
+const cos = (...x) => mapfun(
+    x => {
+        if (x.isComplex?.()) return new x.constructor(
+            Math.cos(x.a) * Math.cosh(x.b),
+            -Math.sin(x.a) * Math.sinh(x.b)
+        ).toFixed(PRECESION)
+
+        return +Math.cos(x).toFixed(PRECESION)
+    },
+    ...x
+)
+```
+
+The callback receives the complex number as a complete value and applies the complex cosine formula itself. It does not calculate the cosine of the real and imaginary components independently.
+
+This illustrates an important principle:
+
+**`mapfun` handles traversal, while the callback handles value semantics.**
+
+Numz uses this separation to build mathematical operations without duplicating recursive traversal logic.
+
+## Further Reading
+
+- [Extended Array Programming: A Functional Approach to Transforming Nested Datastructures](#)
+- [ZikoJS](https://github.com/zikojs)
+- [Numz](https://github.com/zikojs/numz)
+- [mapfun test suite](https://github.com/zikojs/ziko/blob/main/packages/ziko/test/math/mapfun.test.js)

@@ -6,6 +6,8 @@ sidebar:
   order: 3
 ---
 
+import { Aside } from '@astrojs/starlight/components'
+
 `useEffect` is a reactive hook used to **execute side effects in response to changes in reactive state dependencies**.
 
 It runs its callback immediately when created, then automatically runs it again whenever one of its dependencies changes.
@@ -14,11 +16,11 @@ Think of `useEffect` as a way to synchronize your application with external syst
 
 It is particularly useful for:
 
-- **Logging and debugging:** observe changes in reactive states.
-- **DOM synchronization:** interact with browser APIs or external DOM elements.
-- **Subscriptions:** connect to external event sources.
-- **Side effects:** perform operations when reactive values change.
-- **Resource management:** clean up subscriptions, listeners, and other resources.
+- **Logging and debugging:** Observe changes in reactive states.
+- **DOM synchronization:** Interact with browser APIs or external DOM elements.
+- **Subscriptions:** Connect to external event sources.
+- **Side effects:** Perform operations when reactive values change.
+- **Resource management:** Clean up subscriptions, listeners, and other resources.
 
 ## Import
 
@@ -43,7 +45,7 @@ import { useState, useDerived, useEffect } from 'ziko/hooks'
 const [count, setCount] = useState(0)
 
 useEffect(() => {
-  console.log('Count:', count().value)
+    console.log('Count:', count().value)
 }, [count])
 ```
 
@@ -55,7 +57,8 @@ The callback receives an array containing the current values of its reactive dep
 const [count, setCount] = useState(5)
 
 useEffect(values => {
-  console.log(values) // [5]
+    console.log(values)
+    // [5]
 }, [count])
 ```
 
@@ -69,14 +72,21 @@ When no dependencies are provided, the callback receives an empty array.
 
 ```js
 useEffect(values => {
-  console.log('Effect executed')
-  console.log(values) // []
+    console.log('Effect executed')
+    console.log(values)
+    // []
 })
 ```
 
-This is useful for one-time initialization or operations that do not depend on reactive state.
+This is useful for initialization or operations that do not depend on reactive state.
 
 Without dependencies, the effect has no reactive sources to subscribe to, so it does not automatically rerun.
+
+<Aside type="tip" title="Initial execution">
+
+Unlike lifecycle hooks that wait for a component mount, `useEffect` executes its callback immediately when it is created.
+
+</Aside>
 
 ## Reactive dependencies
 
@@ -88,11 +98,14 @@ Whenever one of these states changes, the callback executes again with the lates
 const [count, setCount] = useState(0)
 
 useEffect(values => {
-  console.log('Updated count:', values[0])
+    console.log('Updated count:', values[0])
 }, [count])
 
-setCount(1) // Updated count: 1
-setCount(2) // Updated count: 2
+setCount(1)
+// Updated count: 1
+
+setCount(2)
+// Updated count: 2
 ```
 
 The callback receives the dependency values as a single array argument.
@@ -106,9 +119,9 @@ const [name, setName] = useState('Zakaria')
 const [age, setAge] = useState(24)
 
 useEffect(values => {
-  const [currentName, currentAge] = values
+    const [currentName, currentAge] = values
 
-  console.log(`${currentName} is ${currentAge} years old`)
+    console.log(`${currentName} is ${currentAge} years old`)
 }, [name, age])
 
 setName('Alex')
@@ -127,15 +140,16 @@ This allows you to execute side effects in response to computed values.
 const [count, setCount] = useState(2)
 
 const doubled = useDerived(
-  value => value * 2,
-  [count]
+    value => value * 2,
+    [count]
 )
 
 useEffect(([value]) => {
-  console.log('Doubled value:', value)
+    console.log('Doubled value:', value)
 }, [doubled])
 
-setCount(5) // Doubled value: 10
+setCount(5)
+// Doubled value: 10
 ```
 
 The effect reacts to the derived value rather than requiring you to subscribe manually to its original source.
@@ -150,7 +164,7 @@ Ordinary values such as numbers, strings, objects, and `null` are ignored as rea
 const [count, setCount] = useState(1)
 
 useEffect(values => {
-  console.log(values)
+    console.log(values)
 }, [count, 10, 'hello', null, {}])
 
 // Initial values: [1]
@@ -174,17 +188,17 @@ The callback receives the current object or array value.
 
 ```js
 const [user, setUser] = useState({
-  name: 'Zakaria',
-  age: 24
+    name: 'Zakaria',
+    age: 24
 })
 
 useEffect(([currentUser]) => {
-  console.log('User:', currentUser)
+    console.log('User:', currentUser)
 }, [user])
 
 setUser({
-  name: 'Alex',
-  age: 28
+    name: 'Alex',
+    age: 28
 })
 ```
 
@@ -194,13 +208,19 @@ setUser({
 const [items, setItems] = useState([1, 2])
 
 useEffect(([currentItems]) => {
-  console.log('Items:', currentItems)
+    console.log('Items:', currentItems)
 }, [items])
 
 setItems([3, 4])
 ```
 
 The effect responds to updates of the source state. These examples replace the object or array through the state setter; they do not imply automatic tracking of arbitrary nested mutations.
+
+<Aside type="caution" title="Reference-based updates">
+
+As with `useState` and `useDerived`, updating an object or array through a new reference is important for triggering reactive notifications.
+
+</Aside>
 
 ## Cleanup functions
 
@@ -214,17 +234,17 @@ This is useful for removing event listeners, clearing subscriptions, and releasi
 const [count, setCount] = useState(0)
 
 useEffect(([value]) => {
-  console.log('Effect:', value)
+    console.log('Effect:', value)
 
-  return () => {
-    console.log('Cleanup:', value)
-  }
+    return () => {
+        console.log('Cleanup:', value)
+    }
 }, [count])
 
 setCount(1)
 ```
 
-The sequence is:
+The execution sequence is:
 
 1. The effect runs with the initial value.
 2. The dependency changes.
@@ -232,6 +252,14 @@ The sequence is:
 4. The effect runs again with the latest value.
 
 A cleanup function is optional. If the callback returns something other than a function, it is not treated as cleanup.
+
+<Aside type="tip" title="Why cleanup matters">
+
+Cleanup prevents resources created by previous effect executions from remaining active unnecessarily.
+
+For example, when an effect registers an event listener, its cleanup can remove that listener before registering a new one.
+
+</Aside>
 
 ## Disposing an effect
 
@@ -247,11 +275,11 @@ Calling it:
 const [count, setCount] = useState(0)
 
 const dispose = useEffect(([value]) => {
-  console.log('Effect:', value)
+    console.log('Effect:', value)
 
-  return () => {
-    console.log('Cleanup')
-  }
+    return () => {
+        console.log('Cleanup')
+    }
 }, [count])
 
 setCount(1)
@@ -277,7 +305,7 @@ The callback receives its value at each corresponding position, while a state up
 const [count, setCount] = useState(1)
 
 useEffect(values => {
-  console.log(values)
+    console.log(values)
 }, [count, count])
 
 // [1, 1]
@@ -296,11 +324,9 @@ Click the increment button to trigger the effect. Each new execution first runs 
 import { Notebook } from '@zikojs/astro-notebook'
 
 <Notebook
-  cells={[
-    {
-      type: 'code',
-      code: `
-import { useState, useEffect } from 'ziko/hooks'
+    cells={[
+        {
+            code: `import { useState, useEffect } from 'ziko/hooks'
 import { tags } from 'ziko/dom'
 
 const { div, h3, p, button } = tags
@@ -308,27 +334,26 @@ const { div, h3, p, button } = tags
 const [count, setCount] = useState(0)
 
 const dispose = useEffect(([value]) => {
-  console.log('Effect executed:', value)
+    console.log('Effect executed:', value)
 
-  return () => {
-    console.log('Cleanup executed:', value)
-  }
+    return () => {
+        console.log('Cleanup executed:', value)
+    }
 }, [count])
 
-div(
-  h3('useEffect demo'),
-  p('Count: ', count),
-  button('Increment').on('click', () => {
-    setCount(value => value + 1)
-  }),
-  button('Dispose effect').on('click', () => {
-    dispose()
-    console.log('Effect disposed')
-  })
-)
-      `
-    }
-  ]}
+const app = div(
+    h3('useEffect demo'),
+    p('Count: ', count),
+    button('Increment').on('click', () => {
+        setCount(value => value + 1)
+    }),
+    button('Dispose effect').once('click', () => {
+        dispose()
+        console.log('Effect disposed')
+    })
+)`
+        }
+    ]}
 />
 
 ## API reference
@@ -337,15 +362,15 @@ div(
 
 ```ts
 function useEffect(
-  callback: (values: any[]) => void | (() => void),
-  dependencies?: Array<StateGetter<any>>
+    callback: (values: any[]) => void | (() => void),
+    dependencies?: Array<StateGetter<any>>
 ): () => void
 ```
 
 ### Parameters
 
 | Parameter | Description |
-| --- | --- |
+|---|---|
 | `callback` | Function executed initially and when a reactive dependency changes. Receives an array of current dependency values. |
 | `dependencies` | Optional array of reactive state getters. Non-state values are ignored. |
 
@@ -354,7 +379,7 @@ function useEffect(
 Returns a disposer function.
 
 | Operation | Description |
-| --- | --- |
+|---|---|
 | `dispose()` | Runs the current cleanup function and unsubscribes from dependencies. |
 | Repeated `dispose()` | Does not execute cleanup more than once. |
 
@@ -363,7 +388,7 @@ Returns a disposer function.
 Both hooks respond to reactive dependencies, but they serve different purposes.
 
 | Feature | `useEffect` | `useDerived` |
-| --- | --- | --- |
+|---|---|---|
 | Purpose | Execute side effects | Compute derived values |
 | Callback | Performs an operation | Returns a computed value |
 | Initial execution | Immediate | Computes initial value |
@@ -375,7 +400,7 @@ Use `useDerived` when you need a computed value that stays synchronized with oth
 
 ## Related
 
-- [useState](/reference/hooks/use-state/)
-- [useDerived](/reference/hooks/use-derived/)
-- [useReactive](/reference/hooks/use-reactive/)
-- [UIElement](/reference/ui/ui-element/)
+- [useState](../use-state/) : Creates and manages reactive state.
+- [useDerived](../use-derived/) : Creates reactive derived values.
+- `useReactive` : Creates reactive structures.
+- `UIElement` : The core UI element abstraction.

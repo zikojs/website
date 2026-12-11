@@ -5,7 +5,7 @@ sidebar:
     label: throttle
 ---
 
-# throttle
+import { Notebook } from '@zikojs/astro-notebook'
 
 The `throttle` utility limits how frequently a function can execute. It ensures that the function is called at most once during each specified time interval.
 
@@ -14,7 +14,7 @@ Unlike `debounce`, which waits until calls stop, `throttle` allows the function 
 ## Import
 
 ```js
-import { throttle } from 'ziko/time';
+import { throttle } from 'ziko/time'
 ```
 
 ## Syntax
@@ -23,13 +23,13 @@ import { throttle } from 'ziko/time';
 throttle<T extends (...args: any[]) => any>(
     fn: T,
     delay: number
-): (...args: Parameters<T>) => void;
+): (...args: Parameters<T>) => void
 ```
 
 ## Parameters
 
 | Parameter | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `fn` | `T` | Function to execute. |
 | `delay` | `number` | Minimum interval between executions, in milliseconds. |
 
@@ -45,12 +45,12 @@ The returned function has a `void` return type. Calls that occur before the requ
 
 ```js
 const log = throttle(() => {
-    console.log('Executed!');
-}, 1000);
+    console.log('Executed!')
+}, 1000)
 
-log(); // Executes immediately.
-log(); // Ignored.
-log(); // Ignored.
+log() // Executes immediately.
+log() // Ignored.
+log() // Ignored.
 
 // Calls after the 1000ms interval can execute again.
 ```
@@ -59,10 +59,10 @@ log(); // Ignored.
 
 ```js
 const handleScroll = throttle(() => {
-    console.log('Scroll position:', window.scrollY);
-}, 200);
+    console.log('Scroll position:', window.scrollY)
+}, 200)
 
-window.addEventListener('scroll', handleScroll);
+window.addEventListener('scroll', handleScroll)
 ```
 
 This limits the execution of `handleScroll` to at most once every 200 milliseconds.
@@ -71,11 +71,38 @@ This limits the execution of `handleScroll` to at most once every 200 millisecon
 
 ```js
 const handleResize = throttle(() => {
-    console.log('Window resized');
-}, 500);
+    console.log('Window resized')
+}, 500)
 
-window.addEventListener('resize', handleResize);
+window.addEventListener('resize', handleResize)
 ```
+
+## Interactive example
+
+Click the button repeatedly to see how throttling works. The first click executes immediately. Subsequent clicks within the one-second interval are ignored.
+
+<Notebook
+    cells={[
+        {
+            code: `import { throttle } from 'ziko/time'
+import { tags } from 'ziko/dom'
+
+const { div, p, button } = tags
+
+let executions = 0
+
+const handleClick = throttle(() => {
+    executions++
+    console.log('Executed:', executions)
+}, 1000)
+
+div(
+    p('Click the button repeatedly.'),
+    button('Click me').on('click', handleClick)
+)`
+        }
+    ]}
+/>
 
 ## Behavior
 
@@ -85,7 +112,7 @@ window.addEventListener('resize', handleResize);
 - Once the delay has elapsed, the next invocation can execute.
 - The arguments from the invocation that passes the timing condition are forwarded to `fn`.
 
-## Notes
+## Limitations
 
 - The delay is expressed in milliseconds.
 - Throttling is based on elapsed time, not on a scheduled timer.
@@ -97,12 +124,14 @@ window.addEventListener('resize', handleResize);
 ## debounce vs. throttle
 
 | Utility | Execution behavior |
-|---|---|
+| --- | --- |
 | `debounce` | Executes after calls stop for the specified delay. |
 | `throttle` | Executes immediately when allowed, ignoring calls made too soon. |
 
+The main distinction is when execution happens: `debounce` waits for inactivity, whereas `throttle` enforces a minimum interval between executions.
+
 ## See also
 
-- [`debounce`](../debounce/) — Delay execution until calls stop.
-- [`timeout`](../timeout/) — Schedule a function to execute after a delay.
-- [`tick`](../tick/) — Execute a function repeatedly at a specified interval.
+- [`debounce`](../debounce/) : Delay execution until calls stop.
+- [`timeout`](../timeout/) : Schedule a function to execute after a delay.
+- [`tick`](../tick/) : Execute a function repeatedly at a specified interval.

@@ -6,7 +6,9 @@ sidebar:
   order: 1
 ---
 
-`useState` creates a reactive state and provides a getter, a setter, and a controller.
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+
+`useState` creates a reactive state and provides three elements: a getter, a setter, and a controller.
 
 It supports primitive values, objects, arrays, functional updates, subscriptions, and direct integration with ZikoJS UI elements.
 
@@ -29,36 +31,53 @@ const { div, button } = tags
 const [count, setCount] = useState(0)
 
 const app = div(
-  div('Count: ', count),
-  button('Increment')
-    .on('click', () => setCount(value => value + 1)),
-  button('Reset')
-    .on('click', () => setCount(0))
+    div('Count: ', count),
+    button('Increment')
+        .on('click', () => setCount(value => value + 1)),
+    button('Reset')
+        .on('click', () => setCount(0))
 )
-
-app
 ```
 
 The counter updates automatically whenever its state changes. You do not need to manually retrieve the value or update the DOM.
 
-## Reactivity Model
+## Reactivity model
 
-`useState` in **ZikoJS** is conceptually closer to **`createSignal` in SolidJS** than to **`useState` in React**.
+`useState` in **ZikoJS** is conceptually closer to **`createSignal` in SolidJS** than to `useState` in React.
 
 ZikoJS follows a fine-grained, DOM-oriented reactivity model:
 
 - **Targeted DOM updates:** Only the affected DOM node or binding is updated.
 - **No component re-rendering:** State changes do not trigger an entire component to render again.
-- **Node-level reactivity:** Updates are applied directly at the affected node or attribute, rather than at the component level.
+- **Node-level reactivity:** Updates are applied directly to the affected text node, attribute, or other reactive binding.
 
-This makes state updates more **granular**, **efficient**, and **predictable**, especially for frequently changing values.
+Unlike React's component-oriented rendering model, ZikoJS does not need to re-execute a component to update a reactive value.
 
-Unlike React's component-oriented rendering model, ZikoJS does not need to re-execute a component to update a reactive value. The state getter is connected directly to the UI element that consumes it.
+The state getter is connected directly to the UI element that consumes it.
 
-For example:
+<Aside type="tip" title="Fine-grained reactivity">
 
-```js
-import { useState } from 'ziko/hooks'
+A state update does not rebuild the surrounding UI structure. Only the DOM binding that depends on the updated state is notified.
+
+</Aside>
+
+### Interactive example
+
+The following example demonstrates how multiple UI elements can consume the same state. Updating the state synchronizes all associated bindings without rebuilding the elements.
+
+import { Notebook } from '@zikojs/astro-notebook'
+
+<Notebook
+    cells={[
+        {
+            type: 'markdown',
+            readonly : true,
+            code: `### Shared state
+
+Click the buttons and observe how both text bindings update independently while the surrounding UI remains intact.`
+        },
+        {
+            code: `import { useState } from 'ziko/hooks'
 import { tags } from 'ziko/dom'
 
 const { div, button, p } = tags
@@ -66,70 +85,39 @@ const { div, button, p } = tags
 const [count, setCount] = useState(0)
 
 const app = div(
-  p('Counter: ', count),
-  button('Increment')
-    .on('click', () => setCount(value => value + 1))
-)
+    p('Counter: ', count),
+    button('Increment')
+        .on('click', () => setCount(value => value + 1)),
+    button('Decrement')
+        .on('click', () => setCount(value => value - 1)),
+    button('Reset')
+        .on('click', () => setCount(0))
+)`
 
-```
+        },
+        {
+            type: 'markdown',
+            readonly : true,
+            code: `### Reactive attributes
 
-When `count` changes, the text binding is updated without rebuilding the surrounding `div`, `p`, or `button` elements.
-
-### Interactive examples
-
-import { Notebook } from '@zikojs/astro-notebook'
-
-<Notebook
-  cells={[
-    {
-      code: `import { useState } from 'ziko/hooks'
+State getters can also be passed directly to attributes. Toggle the button and inspect its \`data-active\` attribute in DevTools.`
+        },
+        {
+            code: `import { useState } from 'ziko/hooks'
 import { tags } from 'ziko/dom'
+
 const { div, button } = tags
-const [count, setCount] = useState(0)
-const app = div(
-  div('Count: ', count),
-  button('Increment')
-    .on('click', () => setCount(value => value + 1)),
-  button('Decrement')
-    .on('click', () => setCount(value => value - 1)),
-  button('Reset')
-    .on('click', () => setCount(0))
-)
 
-console.log('Initial count:', count().value)`
-    },
-    {
-      code: `import { useState } from 'ziko/hooks'
-import { tags } from 'ziko/dom'
-const { div, input, p } = tags
-const [name, setName] = useState('ZikoJS')
-const app = div(
-  input()
-    .setAttr('value', name)
-    .on('input', event => setName(event.target.value)),
-  p('Hello, ', name)
-)
-console.log('Initial name:', name().value)`
-    },
-    {
-      type : 'markdown',
-      code : `> Open DevTools to watch the attribute toggle in the cell below.`,
-      readonly : true
-    },
-    {
-      code: `import { useState } from 'ziko/hooks'
-import { tags } from 'ziko/dom'
-const { div, button } = tags
 const [active, setActive] = useState(false)
+
 const app = div(
-  button('Toggle')
-    .setAttr('data-active', active)
-    .on('click', () => setActive(value => !value))
+    button('Toggle')
+        .setAttr('data-active', active)
+        .on('click', () => setActive(value => !value))
 )
-console.log('Initial active:', active().value)
-`
-    }
-  ]}
+console.log('Initial active:', active().value)`
+        }
+    ]}
 />
 
 ## Working with different values
@@ -144,8 +132,8 @@ const [name, setName] = useState('ZikoJS')
 const [active, setActive] = useState(true)
 
 const [user, setUser] = useState({
-  name: 'Zakaria',
-  age: 25
+    name: 'Zakaria',
+    age: 25
 })
 
 const [items, setItems] = useState([1, 2, 3])
@@ -165,9 +153,9 @@ console.log(items().value)
 
 ```ts
 function useState<T>(initialValue: T): [
-  getter: StateGetter<T>,
-  setter: StateSetter<T>,
-  controller: StateController<T>
+    getter: StateGetter<T>,
+    setter: StateSetter<T>,
+    controller: StateController<T>
 ]
 ```
 
@@ -177,7 +165,7 @@ function useState<T>(initialValue: T): [
 | `setter` | Updates the state. |
 | `controller` | Controls updates and manages subscribers. |
 
-The following sections explore each part of the API in more detail.
+The following sections explore each part of the API.
 
 ## State getter
 
@@ -187,7 +175,7 @@ Calling it returns an object containing the current state value and a subscripti
 
 ### Reading the current value
 
-Outside a UI element, call the getter and access `.value`:
+Outside a UI element, call the getter and access `.value`.
 
 ```js
 const [count] = useState(10)
@@ -211,14 +199,12 @@ const { div, button } = tags
 const [count, setCount] = useState(0)
 
 const app = div(
-  div('Count: ', count)
-    .setAttr('data-count', count),
+    div('Count: ', count)
+        .setAttr('data-count', count),
 
-  button('Increment')
-    .on('click', () => setCount(value => value + 1))
+    button('Increment')
+        .on('click', () => setCount(value => value + 1))
 )
-
-app
 ```
 
 Both the text content and the `data-count` attribute update when the state changes.
@@ -254,14 +240,22 @@ element.setAttr('data-count', count)
 element.setAttr('data-count', count().value)
 ```
 
+<Aside type="caution" title="Getter or snapshot?">
+
+When you want automatic updates, pass the state getter itself.
+
+Calling `.value` retrieves the current value and does not preserve the reactive connection.
+
+</Aside>
+
 ### Identifying state getters
 
 ZikoJS provides `isStateGetter()` to check whether a value is a state getter.
 
 ```js
 import {
-  useState,
-  isStateGetter
+    useState,
+    isStateGetter
 } from 'ziko/hooks'
 
 const [count] = useState(0)
@@ -315,26 +309,26 @@ console.log(count().value)
 // 2
 ```
 
-Functional updates are useful when the next value depends on the previous one.
+Functional updates are particularly useful when the next value depends on the previous one.
 
-For objects:
+**Updating objects**
 
 ```js
 const [user, setUser] = useState({
-  name: 'Ziko',
-  age: 1
+    name: 'Ziko',
+    age: 1
 })
 
 setUser(value => ({
-  ...value,
-  age: value.age + 1
+    ...value,
+    age: value.age + 1
 }))
 
 console.log(user().value)
 // { name: 'Ziko', age: 2 }
 ```
 
-For arrays:
+**Updating arrays**
 
 ```js
 const [items, setItems] = useState([1, 2])
@@ -355,7 +349,7 @@ A state getter exposes `_subscribe()` to register callbacks that execute when th
 const [count, setCount] = useState(0)
 
 const unsubscribe = count()._subscribe(value => {
-  console.log('New value:', value)
+    console.log('New value:', value)
 })
 
 setCount(1)
@@ -386,11 +380,11 @@ A state can have multiple subscribers:
 const [count, setCount] = useState(0)
 
 count()._subscribe(value => {
-  console.log('First subscriber:', value)
+    console.log('First subscriber:', value)
 })
 
 count()._subscribe(value => {
-  console.log('Second subscriber:', value)
+    console.log('Second subscriber:', value)
 })
 
 setCount(10)
@@ -447,7 +441,7 @@ While paused, regular setter calls are ignored.
 const [count, , controller] = useState(10)
 
 count()._subscribe(value => {
-  console.log('Updated:', value)
+    console.log('Updated:', value)
 })
 
 controller.force(10)
@@ -473,7 +467,7 @@ Unlike regular setter updates, `force()` also works while the controller is paus
 const [count, setCount, controller] = useState(0)
 
 count()._subscribe(value => {
-  console.log('Subscriber:', value)
+    console.log('Subscriber:', value)
 })
 
 controller.clear()
@@ -523,7 +517,7 @@ For example:
 const [count, setCount] = useState(10)
 
 count()._subscribe(value => {
-  console.log('Changed:', value)
+    console.log('Changed:', value)
 })
 
 setCount(10)
@@ -533,38 +527,46 @@ setCount(20)
 // Changed: 20
 ```
 
+<Aside type="tip" title="Object and array updates">
+
+The state setter compares values by identity, not by deeply comparing their contents.
+
+When updating objects and arrays, create a new reference to trigger regular notifications.
+
+</Aside>
+
 Use `controller.force()` when you need to notify subscribers regardless of value equality.
 
 ## TypeScript
 
-The following types describe the main `useState` API:
+The following interfaces describe the main `useState` API:
 
 ```ts
 interface StateGetter<T> {
-  (): {
-    value: T
-    _subscribe(
-      callback: (value: T) => void
-    ): () => void
-  }
+    (): {
+        value: T
+        _subscribe(
+            callback: (value: T) => void
+        ): () => void
+    }
 }
 
 type StateSetter<T> = (
-  value: T | ((previous: T) => T)
+    value: T | ((previous: T) => T)
 ) => void
 
 interface StateController<T> {
-  pause(): void
-  resume(): void
-  clear(): void
-  force(value: T | ((previous: T) => T)): void
-  getSubscribers(): Set<(value: T) => void>
+    pause(): void
+    resume(): void
+    clear(): void
+    force(value: T | ((previous: T) => T)): void
+    getSubscribers(): Set<(value: T) => void>
 }
 ```
 
 ## Related APIs
 
-- `isStateGetter(value)` : Identifies state getters.
+- [`isStateGetter()`](#identifying-state-getters) : Identifies state getters.
 - `useDerived` : Creates derived state.
 - `useEffect` : Runs effects in response to reactive changes.
 - `useReactive` : Creates reactive structures.
