@@ -1,0 +1,330 @@
+---
+title: useTitle
+description: Manage the browser document title and subscribe to title changes with ZikoJS.
+---
+
+import { Aside, LinkCard } from '@astrojs/starlight/components'
+import { Notebook } from '@zikojs/astro-notebook'
+
+`useTitle` provides a simple API for reading, updating, and observing the browser's document title.
+
+It updates `document.title` directly and allows multiple listeners to subscribe to title changes.
+
+```js
+import { useTitle } from 'ziko/hooks'
+
+const [setTitle, watchTitle, unsubscribe] = useTitle('ZikoJS')
+
+// Update the document title
+setTitle('ZikoJS Documentation')
+
+// Subscribe to changes
+watchTitle(title => {
+  console.log('New title:', title)
+})
+
+// Remove all listeners
+unsubscribe()
+```
+
+## Import
+
+```js
+import { useTitle } from 'ziko/hooks'
+```
+
+## Basic usage
+
+Calling `useTitle()` initializes the title manager and returns three functions:
+
+```js
+const [setTitle, watchTitle, unsubscribe] = useTitle()
+```
+
+The initial title is optional. When omitted, the current `document.title` is used.
+
+```js
+const [setTitle] = useTitle('My Application')
+
+console.log(document.title)
+// My Application
+```
+
+If an initial title is provided, it is immediately assigned to `document.title`.
+
+## Updating the document title
+
+Use `setTitle` to update the browser's document title.
+
+```js
+const [setTitle] = useTitle('ZikoJS')
+
+setTitle('Getting Started')
+
+// document.title === 'Getting Started'
+```
+
+### Functional updates
+
+`setTitle` also accepts a function receiving the current title. Its return value becomes the new title.
+
+```js
+const [setTitle] = useTitle('ZikoJS')
+
+setTitle(current => `${current} Documentation`)
+
+// document.title === 'ZikoJS Documentation'
+```
+
+This is useful when the new title depends on its previous value.
+
+### Avoiding unnecessary notifications
+
+If the new title is identical to the current title according to `Object.is`, `setTitle` does nothing.
+
+```js
+const [setTitle, watchTitle] = useTitle('ZikoJS')
+
+watchTitle(title => {
+  console.log('Title changed:', title)
+})
+
+setTitle('ZikoJS') // No notification
+setTitle('ZikoJS Docs') // Notifies listeners
+```
+
+## Watching title changes
+
+Use `watchTitle` to subscribe to changes.
+
+```js
+const [setTitle, watchTitle] = useTitle('Initial Title')
+
+watchTitle(title => {
+  console.log('Document title:', title)
+})
+
+setTitle('Updated Title')
+```
+
+The callback receives the updated title as its only argument.
+
+### Multiple listeners
+
+You can register multiple listeners. Each listener is notified whenever the title changes.
+
+```js
+const [setTitle, watchTitle] = useTitle('ZikoJS')
+
+watchTitle(title => {
+  console.log('Listener 1:', title)
+})
+
+watchTitle(title => {
+  console.log('Listener 2:', title)
+})
+
+setTitle('ZikoJS Documentation')
+```
+
+### Duplicate listeners
+
+Listeners are stored in a `Set`. Registering the same callback more than once does not create duplicate subscriptions.
+
+```js
+const [setTitle, watchTitle] = useTitle('ZikoJS')
+
+const listener = title => console.log(title)
+
+watchTitle(listener)
+watchTitle(listener)
+
+setTitle('Updated Title')
+
+// The listener is called only once.
+```
+
+### Subscription timing
+
+Listeners are notified only about changes that happen after they are registered. Registering a listener does not immediately invoke it with the current title.
+
+```js
+const [setTitle, watchTitle] = useTitle('Initial Title')
+
+setTitle('Updated Title')
+
+watchTitle(title => {
+  console.log(title)
+})
+
+// No immediate notification.
+
+setTitle('Another Title')
+
+// Logs: Another Title
+```
+
+## Unsubscribing
+
+The third function returned by `useTitle` is `unsubscribe`.
+
+It removes all registered listeners.
+
+```js
+const [setTitle, watchTitle, unsubscribe] = useTitle('ZikoJS')
+
+watchTitle(title => console.log('Listener 1:', title))
+watchTitle(title => console.log('Listener 2:', title))
+
+setTitle('Updated Title')
+
+// Remove all listeners.
+unsubscribe()
+
+setTitle('Another Title')
+
+// No listeners are notified.
+```
+
+Calling `unsubscribe()` multiple times is safe. It also works when no listeners have been registered.
+
+<Aside type="caution" title="unsubscribe clears every listener">
+
+`unsubscribe()` clears the entire subscription set associated with this `useTitle` instance. It does not remove only one particular callback.
+
+</Aside>
+
+## Interactive example
+
+The following example demonstrates title updates, functional updates, and subscriptions.
+
+Use the buttons to change the document title and observe the event log.
+
+<Notebook
+  cells={[
+    {
+      type: 'code',
+      code: `import { useTitle } from 'ziko/hooks'
+import { tags } from 'ziko/dom'
+const { div, button, p } = tags
+const InitialTitle = document.title
+const [setTitle, watchTitle, unsubscribe] = useTitle(InitialTitle)
+const CONSOLE_TARGET = div().style({
+  height: '180px',
+  overflow: 'auto',
+  padding: '12px',
+  border: '1px solid #64748b',
+  borderRadius: '8px',
+})
+
+watchTitle(title => {
+  console.log('Title changed:', title)
+
+  CONSOLE_TARGET.prepend(
+    p('Title changed: ' + title)
+  )
+})
+
+const updateTitle = button('Update title').on('click', () => {
+  setTitle('ZikoJS Documentation')
+})
+
+const appendTitle = button('Append suffix').on('click', () => {
+  setTitle(current => current + ' | Guide')
+})
+
+const resetTitle = button('Reset title').on('click', () => {
+  setTitle(InitialTitle)
+})
+
+const stopWatching = button('Unsubscribe').on('click', () => {
+  unsubscribe()
+  CONSOLE_TARGET.prepend(
+    p('All title listeners removed.')
+  )
+})
+
+div(
+  updateTitle,
+  appendTitle,
+  resetTitle,
+  stopWatching,
+  CONSOLE_TARGET
+)
+      `
+    }
+  ]}
+/>
+
+Open the browser tab's title to observe the changes directly. The log displays the latest title change at the top.
+
+## API reference
+
+### useTitle
+
+```ts
+useTitle(initialTitle?: string): [
+  setTitle: (newTitle: string | ((current: string) => string)) => void,
+  watchTitle: (callback: (title: string) => void) => void,
+  unsubscribe: () => void
+]
+```
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `initialTitle` | `string` | Optional initial document title. Defaults to the current `document.title`. |
+
+**Returns:** A tuple containing three functions.
+
+### setTitle
+
+```ts
+setTitle(
+  newTitle: string | ((current: string) => string)
+): void
+```
+
+Updates `document.title`.
+
+Accepts either a new title or a function that derives the new title from the current one.
+
+Listeners are notified only when the title changes.
+
+### watchTitle
+
+```ts
+watchTitle(
+  callback: (title: string) => void
+): void
+```
+
+Registers a callback that runs whenever the title changes.
+
+Throws a `TypeError` if the supplied callback is not a function.
+
+### unsubscribe
+
+```ts
+unsubscribe(): void
+```
+
+Removes all registered listeners.
+
+Safe to call multiple times.
+
+## Behavior summary
+
+| Behavior | Description |
+| --- | --- |
+| Initialization | Uses the provided title or current document title. |
+| Updates | Changes `document.title` immediately. |
+| Functional updates | Receives the current title and returns the next title. |
+| Notifications | Runs listeners only when the title changes. |
+| Multiple listeners | Supports multiple independent callbacks. |
+| Duplicate listeners | The same callback is registered only once. |
+| Unsubscription | Clears all listeners. |
+
+## Related resources
+
+- [Document.title — MDN](https://developer.mozilla.org/en-US/docs/Web/API/Document/title)
+- [Document Object Model — MDN](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model)

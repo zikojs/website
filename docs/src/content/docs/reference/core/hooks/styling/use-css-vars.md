@@ -272,6 +272,6 @@ When the namespace is an empty string, the property name becomes:
 
 ## See also
 
-- `useTheme` — Manage theme-related CSS variables.
-- `useEffect` — Run side effects in response to reactive state changes.
-- [CSS custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties) — Learn more about native CSS variables.
+- `useTheme` : Manage theme-related CSS variables.
+- `useEffect` : Run side effects in response to reactive state changes.
+- [CSS custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties) : Learn more about native CSS variables.

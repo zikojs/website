@@ -2,13 +2,16 @@
 title: useReactive
 description: Create and manage deeply reactive state structures in ZikoJS.
 sidebar:
-  label: useReactive
-  order: 4
+    label: useReactive
+    order: 4
 ---
 
-`useReactive` is a ZikoJS hook for creating **deeply reactive state structures from objects**.
+import { Notebook } from '@zikojs/astro-notebook'
+import { Aside } from '@astrojs/starlight/components'
 
-It recursively converts object properties and array elements into individual state getters while preserving their original structure.
+`useReactive` is a ZikoJS hook for creating **deeply reactive state structures from objects and arrays**.
+
+It recursively transforms object properties and array elements into individual state getters while preserving their original structure.
 
 Unlike `useState`, which creates a state for a single value, `useReactive` lets you organize related values into one reactive structure.
 
@@ -33,9 +36,9 @@ Create a reactive structure by passing an object to `useReactive`:
 
 ```js
 const [profile, setProfile] = useReactive({
-  name: 'Zakaria',
-  age: 28,
-  active: true
+    name: 'Zakaria',
+    age: 28,
+    active: true
 })
 ```
 
@@ -67,12 +70,12 @@ isStateGetter(profile.age)    // true
 
 ```js
 const [user, setUser] = useReactive({
-  name: 'Zakaria',
-  settings: {
-    theme: 'dark',
-    notifications: true
-  },
-  scores: [10, 20, 30]
+    name: 'Zakaria',
+    settings: {
+        theme: 'dark',
+        notifications: true
+    },
+    scores: [10, 20, 30]
 })
 ```
 
@@ -99,12 +102,12 @@ Only the specified properties are updated; all other values remain unchanged.
 
 ```js
 const [profile, setProfile] = useReactive({
-  name: 'Zakaria',
-  age: 28
+    name: 'Zakaria',
+    age: 28
 })
 
 setProfile({
-  name: 'John'
+    name: 'John'
 })
 
 console.log(profile.name().value) // 'John'
@@ -115,17 +118,17 @@ You can update nested properties independently:
 
 ```js
 const [user, setUser] = useReactive({
-  name: 'Zakaria',
-  settings: {
-    theme: 'dark',
-    notifications: true
-  }
+    name: 'Zakaria',
+    settings: {
+        theme: 'dark',
+        notifications: true
+    }
 })
 
 setUser({
-  settings: {
-    theme: 'light'
-  }
+    settings: {
+        theme: 'light'
+    }
 })
 
 console.log(user.settings.theme().value)          // 'light'
@@ -140,13 +143,13 @@ Array elements can be updated by their index through an object containing the de
 
 ```js
 const [data, setData] = useReactive({
-  values: [10, 20, 30]
+    values: [10, 20, 30]
 })
 
 setData({
-  values: {
-    1: 42
-  }
+    values: {
+        1: 42
+    }
 })
 
 console.log(data.values[0]().value) // 10
@@ -164,28 +167,27 @@ The updater receives the previous value and returns the next value.
 
 ```js
 const [profile, setProfile] = useReactive({
-  name: 'Zakaria',
-  age: 28,
-  settings: {
-    theme: 'dark',
-    notifications: true
-  }
+    name: 'Zakaria',
+    age: 28,
+    settings: {
+        theme: 'dark',
+        notifications: true
+    }
 })
 
 setProfile({
-  name: name => `${name} Doe`,
-  age: age => age + 1,
-  settings: {
-    theme: theme =>
-      theme === 'dark' ? 'light' : 'dark',
-
-    notifications: enabled => !enabled
-  }
+    name: name => `${name} Doe`,
+    age: age => age + 1,
+    settings: {
+        theme: theme =>
+            theme === 'dark' ? 'light' : 'dark',
+        notifications: enabled => !enabled
+    }
 })
 
-console.log(profile.name().value)                   // 'Zakaria Doe'
-console.log(profile.age().value)                    // 29
-console.log(profile.settings.theme().value)         // 'light'
+console.log(profile.name().value)                    // 'Zakaria Doe'
+console.log(profile.age().value)                     // 29
+console.log(profile.settings.theme().value)          // 'light'
 console.log(profile.settings.notifications().value) // false
 ```
 
@@ -204,23 +206,23 @@ import { tags } from 'ziko/dom'
 const { div, h2, p, button } = tags
 
 const [profile, setProfile] = useReactive({
-  name: 'Zakaria',
-  age: 28
+    name: 'Zakaria',
+    age: 28
 })
 
 const updateButton = button('Update profile')
-  .on('click', () => {
-    setProfile({
-      name: 'John',
-      age: 30
+    .on('click', () => {
+        setProfile({
+            name: 'John',
+            age: 30
+        })
     })
-  })
 
 div(
-  h2('Profile'),
-  p('Name: ', profile.name),
-  p('Age: ', profile.age),
-  updateButton
+    h2('Profile'),
+    p('Name: ', profile.name),
+    p('Age: ', profile.age),
+    updateButton
 )
 ```
 
@@ -247,34 +249,34 @@ import { tags } from 'ziko/dom'
 const { div, input, label, button } = tags
 
 const [form, setForm] = useReactive({
-  accepted: false,
-  disabled: true
+    accepted: false,
+    disabled: true
 })
 
 const checkbox = input({
-  type: 'checkbox',
-  checked: form.accepted
+    type: 'checkbox',
+    checked: form.accepted
 })
 
 const submitButton = button('Submit', {
-  disabled: form.disabled
+    disabled: form.disabled
 })
 
 checkbox.on('change', event => {
-  const accepted = event.target.checked
+    const accepted = event.target.checked
 
-  setForm({
-    accepted,
-    disabled: !accepted
-  })
+    setForm({
+        accepted,
+        disabled: !accepted
+    })
 })
 
 div(
-  label(
-    checkbox,
-    ' I accept the terms'
-  ),
-  submitButton
+    label(
+        checkbox,
+        ' I accept the terms'
+    ),
+    submitButton
 )
 ```
 
@@ -288,15 +290,15 @@ Use `_subscribe()` to listen for changes to an individual property.
 
 ```js
 const [profile, setProfile] = useReactive({
-  name: 'Zakaria'
+    name: 'Zakaria'
 })
 
 const unsubscribe = profile.name()._subscribe(value => {
-  console.log('Name changed:', value)
+    console.log('Name changed:', value)
 })
 
 setProfile({
-  name: 'John'
+    name: 'John'
 })
 
 // Name changed: John
@@ -314,21 +316,21 @@ A subscriber is not notified when the property's value remains unchanged.
 
 ```js
 const [profile, setProfile] = useReactive({
-  name: 'Zakaria'
+    name: 'Zakaria'
 })
 
 profile.name()._subscribe(value => {
-  console.log('Name changed:', value)
+    console.log('Name changed:', value)
 })
 
 setProfile({
-  name: 'Zakaria'
+    name: 'Zakaria'
 })
 
 // No notification: the value is unchanged.
 
 setProfile({
-  name: 'John'
+    name: 'John'
 })
 
 // Name changed: John
@@ -349,14 +351,14 @@ Two important behaviors follow:
 
 ```js
 const [profile, setProfile] = useReactive({
-  name: 'Zakaria',
-  age: 28
+    name: 'Zakaria',
+    age: 28
 })
 
 setProfile({
-  name: undefined,
-  age: 30,
-  unknown: 'value'
+    name: undefined,
+    age: 30,
+    unknown: 'value'
 })
 
 console.log(profile.name().value) // 'Zakaria'
@@ -366,11 +368,9 @@ console.log(profile.unknown)      // undefined
 
 The initial structure remains intact.
 
-<blockquote>
-  **Note**
-
-  `useReactive` does not dynamically add or remove object properties or array elements. For dynamic collections, use `useState` to manage the collection itself.
-</blockquote>
+<Aside type="caution">
+    `useReactive` does not dynamically add or remove object properties or array elements. For dynamic collections, use `useState` to manage the collection itself.
+</Aside>
 
 ## Empty structures
 
@@ -379,7 +379,7 @@ The initial structure remains intact.
 ```js
 const [data, setData] = useReactive({})
 
-console.log(data)       // {}
+console.log(data)          // {}
 console.log(typeof setData) // 'function'
 ```
 
@@ -389,68 +389,64 @@ The returned getters object is empty, but the setter is still provided.
 
 The following example demonstrates a reactive profile form. Update the name, change the age, and toggle the active status to see how individual properties stay synchronized with the UI.
 
-import { Notebook } from '@zikojs/astro-notebook'
-
 <Notebook
-  cells={[
-    {
-      type: 'code',
-      code: `import { useReactive } from "ziko/hooks";
-import { tags } from "ziko/dom";
+    cells={[
+        {
+            code: `import { useReactive } from 'ziko/hooks'
+import { tags } from 'ziko/dom'
 
-const { div, h3, p, input, button, label } = tags;
+const { div, h3, p, input, label } = tags
 
 const [profile, setProfile] = useReactive({
-    name: "Zakaria",
+    name: 'Zakaria',
     age: 28,
-    active: true,
-});
+    active: true
+})
 
 const nameInput = input({
-    value: profile.name,
-}).on("input", (event) => {
+    value: profile.name
+}).on('input', event => {
     setProfile({
-        name: event.target.value,
-    });
-});
+        name: event.target.value
+    })
+})
 
 const ageInput = input({
-    type: "number",
-    value: profile.age,
-}).on("input", (event) => {
+    type: 'number',
+    value: profile.age
+}).on('input', event => {
     setProfile({
-        age: Number(event.target.value),
-    });
-});
+        age: Number(event.target.value)
+    })
+})
 
 const activeInput = input({
-    type: "checkbox",
-    checked: profile.active,
-}).on("change", (event) => {
+    type: 'checkbox',
+    checked: profile.active
+}).on('change', event => {
     setProfile({
-        active: event.target.checked,
-    });
-});
+        active: event.target.checked
+    })
+})
 
 div(
-    h3("Reactive profile"),
-    label("Name", nameInput),
-    label("Age", ageInput),
-    label(activeInput, " Active"),
-    p("Profile name: ", profile.name),
-    p("Profile age: ", profile.age),
-    p("Status: ", profile.active),
-);`
-    }
-  ]}
+    h3('Reactive profile'),
+    label('Name', nameInput),
+    label('Age', ageInput),
+    label(activeInput, ' Active'),
+    p('Profile name: ', profile.name),
+    p('Profile age: ', profile.age),
+    p('Status: ', profile.active)
+)`
+        }
+    ]}
 />
-
 
 ## Relationship with useState
 
 `useReactive` builds on the state primitives of ZikoJS and uses **Extended Array Programming (EAPP)** to recursively transform nested data structures.
 
-While `useState` creates a state for a single value, `useReactive` applies state creation recursively to the leaves of an object or array.
+While `useState` creates a state for a single value, `useReactive` applies state creation recursively to the values in an object or array while preserving the surrounding structure.
 
 Conceptually, `useState` creates one reactive value:
 
@@ -462,14 +458,14 @@ Whereas `useReactive` creates a nested structure of independent reactive values:
 
 ```js
 const [profile, setProfile] = useReactive({
-  name: 'Zakaria',
-  settings: {
-    theme: 'dark'
-  }
+    name: 'Zakaria',
+    settings: {
+        theme: 'dark'
+    }
 })
 ```
 
-Conceptually, this recursive transformation can be understood as applying a state-creation operation to each leaf while preserving the surrounding structure.
+Conceptually, this recursive transformation can be understood as applying a state-creation operation to the values throughout a nested structure while preserving its shape.
 
 This makes `useReactive` useful for managing structured application state while taking advantage of ZikoJS's fine-grained DOM reactivity.
 
@@ -479,10 +475,10 @@ This makes `useReactive` useful for managing structured application state while 
 
 ```ts
 export declare function useReactive<T extends object>(
-  initialObject: T
+    initialObject: T
 ): [
-  getters: ReactiveGetters<T>,
-  setter: (updates: DeepPartial<T>) => void
+    getters: ReactiveGetters<T>,
+    setter: (updates: DeepPartial<T>) => void
 ]
 ```
 
@@ -519,8 +515,8 @@ export declare function useReactive<T extends object>(
 
 ## Related
 
-- [useState](/reference/hooks/use-state/)
-- [useDerived](/reference/hooks/use-derived/)
-- [useEffect](/reference/hooks/use-effect/)
-- [Extended Array Programming](/concepts/extended-array-programming/)
-- [UIElement](/reference/ui/ui-element/)
+- [useState](../use-state/)
+- [useDerived](../use-derived/)
+- [useEffect](../use-effect/)
+- [Extended Array Programming](../../../concepts/extended-array-programming/)
+- [UIElement](../../ui/ui-element/)

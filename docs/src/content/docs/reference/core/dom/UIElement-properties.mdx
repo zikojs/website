@@ -1,0 +1,293 @@
+---
+title: UIElement | Properties
+description: Properties and accessors exposed by UIElement.
+sidebar:
+  label: UIElement Properties
+  order: 1
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+import { Notebook } from '@zikojs/astro-notebook'
+
+# Properties
+
+`UIElement` exposes properties for accessing its underlying DOM element, managed children, parent relationship, mounting target, and content.
+
+These properties provide access to two complementary structures:
+
+- The **native DOM**, represented by `element`.
+- The **managed UI structure**, represented by properties such as `items`, `parent`, and `itemsTarget`.
+
+## DOM access
+
+### `element`
+
+The native DOM element represented by the `UIElement`.
+
+```js
+const box = new UIElement({
+    element: 'div'
+})
+
+console.log(box.element)
+```
+
+Use `element` when you need direct access to native DOM APIs.
+
+```js
+box.element.classList.add('active')
+box.element.focus()
+```
+
+<Aside type="tip" title="Native DOM interoperability">
+
+`element` gives you direct access to the underlying DOM node, allowing you to use browser APIs alongside ZikoJS methods.
+
+</Aside>
+
+## Managed UI structure
+
+### `items`
+
+The `UIStore` containing the children managed by the element.
+
+```js
+const container = new UIElement({
+    element: 'div'
+})
+
+container.append(
+    new UIElement({ element: 'p' }),
+    new UIElement({ element: 'button' })
+)
+
+console.log(container.items.length)
+```
+
+`items` provides an array-like interface for working with the managed UI nodes.
+
+### `itemsTarget`
+
+Returns the `UIElement` whose child collection is currently used by this element.
+
+```js
+const target = container.itemsTarget
+```
+
+By default, an element manages its own children.
+
+### `itemsTargetElement`
+
+Returns the native DOM element corresponding to `itemsTarget`.
+
+```js
+const targetElement = container.itemsTargetElement
+```
+
+This property is useful when you need the DOM representation of the current child collection target.
+
+### `parent`
+
+Returns the parent `UIElement` recorded in the ZikoJS UI structure.
+
+```js
+const parent = child.parent
+```
+
+This represents the managed UI relationship rather than simply reading `element.parentElement`.
+
+<Tabs>
+    <TabItem label="Managed parent">
+        ```js
+        const parent = child.parent
+        ```
+        Returns the parent recorded in the ZikoJS UI structure.
+    </TabItem>
+    <TabItem label="Native parent">
+        ```js
+        const parent = child.element.parentElement
+        ```
+        Returns the native DOM parent element.
+    </TabItem>
+</Tabs>
+
+The two relationships are not necessarily interchangeable, particularly when working with shared child collections or direct DOM manipulation.
+
+## Mounting target
+
+### `target`
+
+The DOM node used as the mounting target.
+
+```js
+console.log(container.target)
+```
+
+The target is initialized from the configured default target or, when an existing DOM element is supplied, from its parent element.
+
+It can also be updated by calling `mount()`.
+
+See [Lifecycle](../lifecycle/) for more information about mounting and unmounting.
+
+## Content access
+
+### `html`
+
+Returns the underlying element's `innerHTML`.
+
+```js
+console.log(container.html)
+```
+
+### `text`
+
+Returns the underlying element's `textContent`.
+
+```js
+console.log(container.text)
+```
+
+These properties provide convenient access to the content of the underlying DOM element.
+
+<Aside type="caution" title="Managed content and native DOM">
+
+Reading `html` or `text` accesses the native DOM content. Directly modifying the DOM through `element.innerHTML` or other native APIs may bypass ZikoJS's managed child structure.
+
+Use the [Composition](../composition/) methods when you want to manipulate children through ZikoJS.
+
+</Aside>
+
+## Attribute access
+
+### `attr`
+
+Provides a proxy for reading and checking DOM attributes.
+
+```js
+const box = new UIElement({
+    element: 'div'
+})
+
+box.setAttr({
+    id: 'main',
+    'data-status': 'ready'
+})
+
+console.log(box.attr.id)
+console.log(box.attr.dataStatus)
+
+console.log('id' in box.attr)
+```
+
+The proxy supports:
+
+- Reading attributes through property access.
+- Checking whether an attribute exists using the `in` operator.
+- Reading `data-*` and `aria-*` attributes using camel-case property names.
+
+For example:
+
+| DOM attribute | Proxy property |
+| --- | --- |
+| `data-status` | `dataStatus` |
+| `data-user-id` | `dataUserId` |
+| `aria-label` | `ariaLabel` |
+
+For modifying attributes, use [`setAttr()` and `removeAttr()`](../attributes/).
+
+## Changing the child collection target
+
+### `setItemsTarget(parent)`
+
+Changes the element's child collection target.
+
+```js
+container.setItemsTarget(parent)
+```
+
+The method updates `itemsTarget` and makes the element use the supplied parent's `items` collection.
+
+Returns the current `UIElement`.
+
+<Aside type="caution" title="Advanced API">
+
+`setItemsTarget()` changes the managed child collection used by the element. It is intended for advanced composition scenarios involving shared UI structures rather than ordinary DOM nesting.
+
+</Aside>
+
+## Interactive example
+
+The following example explores the relationship between a `UIElement` and its underlying DOM element, managed children, parent, content, and attributes.
+
+<Notebook
+    cells={[
+        {
+            type: 'code',
+            code: `import { UIElement } from 'ziko'
+import { tags } from 'ziko/dom'
+
+const { div, p, button } = tags
+
+const container = new UIElement({
+    element: 'div',
+    autoMount: false
+})
+
+const child = new UIElement({
+    element: 'p'
+})
+
+child.setText('Hello from a managed child')
+
+container.append(child)
+
+container.setAttr({
+    id: 'properties-demo',
+    'data-status': 'ready'
+})
+
+const inspect = button('Inspect properties').on('click', () => {
+    console.log('Native element:', container.element)
+    console.log('Managed children:', container.items)
+    console.log('Children count:', container.items.length)
+    console.log('Parent:', child.parent)
+    console.log('Items target:', container.itemsTarget)
+    console.log('Items target element:', container.itemsTargetElement)
+    console.log('Mount target:', container.target)
+    console.log('HTML:', container.html)
+    console.log('Text:', container.text)
+    console.log('ID:', container.attr.id)
+    console.log('Status:', container.attr.dataStatus)
+    console.log('Has ID:', 'id' in container.attr)
+})
+
+div(
+    inspect,
+    container
+)`
+        }
+    ]}
+/>
+
+## API summary
+
+| Property / Method | Description |
+| --- | --- |
+| `element` | Underlying native DOM element. |
+| `items` | Managed child collection (`UIStore`). |
+| `itemsTarget` | `UIElement` whose child collection is currently used. |
+| `itemsTargetElement` | Native DOM element corresponding to `itemsTarget`. |
+| `parent` | Parent recorded in the managed UI structure. |
+| `target` | DOM mounting target. |
+| `html` | Underlying element's `innerHTML`. |
+| `text` | Underlying element's `textContent`. |
+| `attr` | Proxy for reading and checking DOM attributes. |
+| `setItemsTarget(parent)` | Changes the managed child collection target. |
+
+## Related APIs
+
+- [Attributes](../attributes/) — Set, read, and remove DOM attributes.
+- [Composition](../composition/) — Append, prepend, insert, and remove children.
+- [Lifecycle](../lifecycle/) — Mount, unmount, destroy, and hydrate elements.
+- [Styling](../styling/) — Manage element styles.
+- [Querying](../querying/) — Find elements within the managed UI structure.

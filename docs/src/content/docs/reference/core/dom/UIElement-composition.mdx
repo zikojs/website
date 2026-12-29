@@ -1,0 +1,331 @@
+---
+title: UIElement | Composition
+description: Compose and manipulate UI elements using the UIElement API.
+sidebar:
+  label: UIElement Composition
+  order: 2
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+import { Notebook } from '@zikojs/astro-notebook'
+
+ZikoJS uses `UIElement` and `UIStore` to compose interfaces from individual UI nodes.
+
+An element can contain other UI elements, text content, and reactive state getters.
+
+## Appending children
+
+### `append(...elements)`
+
+Appends one or more elements to the end of the child collection.
+
+```js id="p3z8kx"
+const container = new UIElement({
+  element: 'div'
+})
+
+const title = new UIElement({
+  element: 'h1'
+})
+
+title.setText('Hello ZikoJS')
+
+container.append(title)
+```
+
+Multiple children can be appended in one operation:
+
+```js id="a7m2vq"
+container.append(
+  new UIElement({ element: 'p' }),
+  new UIElement({ element: 'button' }),
+  'Additional text'
+)
+```
+
+Returns the current `UIElement`, allowing method chaining.
+
+## Inserting children
+
+ZikoJS provides several methods for inserting children at specific positions.
+
+### `prepend(...elements)`
+
+Inserts elements at the beginning of the child collection.
+
+```js id="x6v4qn"
+container.prepend(
+  new UIElement({ element: 'h2' })
+)
+```
+
+Multiple elements are inserted while preserving their supplied order.
+
+Returns the current `UIElement`.
+
+### `insertAt(index, ...elements)`
+
+Inserts elements at a specified position.
+
+```js id="k5p9wd"
+container.insertAt(0, title)
+```
+
+Negative indices are supported and are resolved relative to the end of the collection.
+
+<Aside type="tip" title="Negative indices">
+
+Negative indices allow you to position elements relative to the end of the child collection rather than calculating the position manually.
+
+</Aside>
+
+Returns the current `UIElement`.
+
+### `insertBefore(reference, ...elements)`
+
+Inserts elements immediately before an existing child.
+
+```js id="m8q2vx"
+const first = new UIElement({ element: 'p' })
+const second = new UIElement({ element: 'p' })
+
+container.append(first)
+
+container.insertBefore(first, second)
+```
+
+The reference must belong to the relevant managed child collection. If it cannot be found, the operation leaves the collection unchanged.
+
+Returns the current `UIElement`.
+
+### `insertAfter(reference, ...elements)`
+
+Inserts elements immediately after an existing child.
+
+```js id="r4w7nk"
+container.insertAfter(first, second)
+```
+
+If the reference cannot be found, the operation leaves the collection unchanged.
+
+Returns the current `UIElement`.
+
+### Insertion methods compared
+
+<Tabs>
+  <TabItem label="At the end">
+    ```js
+    container.append(element)
+    ```
+    Appends an element after the existing children.
+  </TabItem>
+  <TabItem label="At the beginning">
+    ```js
+    container.prepend(element)
+    ```
+    Inserts an element before the existing children.
+  </TabItem>
+  <TabItem label="At an index">
+    ```js
+    container.insertAt(1, element)
+    ```
+    Inserts an element at a specified position.
+  </TabItem>
+  <TabItem label="Before a child">
+    ```js
+    container.insertBefore(reference, element)
+    ```
+    Inserts an element immediately before a reference child.
+  </TabItem>
+  <TabItem label="After a child">
+    ```js
+    container.insertAfter(reference, element)
+    ```
+    Inserts an element immediately after a reference child.
+  </TabItem>
+</Tabs>
+
+## Removing children
+
+### `remove(...elements)`
+
+Removes one or more children.
+
+The method accepts UI nodes or numeric indices.
+
+```js id="n6x3pz"
+container.remove(first)
+```
+
+You can also remove a child by its index:
+
+```js id="c9v5mq"
+container.remove(0)
+```
+
+Multiple children can be removed together:
+
+```js id="t2k8vx"
+container.remove(first, second)
+```
+
+Removed nodes have their managed parent and target references cleared.
+
+Returns the current `UIElement`.
+
+### `clear()`
+
+Removes all managed children.
+
+```js id="w5j3qn"
+container.clear()
+```
+
+This is equivalent to removing every item in the current child collection.
+
+Returns the current `UIElement`.
+
+## Replacing content
+
+### `setText(content)`
+
+Replaces the current children with text content.
+
+```js id="h4m8qx"
+container.setText('Hello ZikoJS')
+```
+
+The method clears the existing children and appends a text node created through the ZikoJS text utility.
+
+Returns the current `UIElement`.
+
+## Reactive children
+
+State getters can be passed directly as children.
+
+```js id="v7k2mw"
+import { useState } from 'ziko/hooks'
+
+const [message, setMessage] = useState('Hello')
+
+const paragraph = new UIElement({
+  element: 'p'
+})
+
+paragraph.append(message)
+
+setMessage('Hello ZikoJS')
+```
+
+The rendered content updates when the state changes.
+
+<Aside type="tip" title="Direct state binding">
+
+Pass the state getter itself to `append()`, rather than reading its current value with `message().value`.
+
+This establishes a reactive binding between the getter and the rendered content.
+
+</Aside>
+
+### Interactive example
+
+The following example combines reactive children with the composition API. You can update the message, add elements, remove elements, and clear the container.
+
+<Notebook
+  cells={[
+    {
+      type: 'code',
+      code: `
+import { useState } from 'ziko/hooks'
+import { tags } from 'ziko/dom'
+
+const { div, p, button, input } = tags
+
+const [message, setMessage] = useState('Hello ZikoJS')
+
+const output = div().style({
+  padding: '12px',
+  border: '1px solid #64748b',
+  borderRadius: '8px',
+  minHeight: '80px',
+  marginTop: '12px'
+})
+
+const reactiveMessage = p(message)
+
+output.append(reactiveMessage)
+
+const update = button('Update message').on('click', () => {
+  setMessage('Reactive content updated!')
+})
+
+const add = button('Add paragraph').on('click', () => {
+  output.append(p('Additional child'))
+})
+
+const prepend = button('Prepend paragraph').on('click', () => {
+  output.prepend(p('New first child'))
+})
+
+const remove = button('Remove last child').on('click', () => {
+  output.remove(-1)
+})
+
+const clear = button('Clear').on('click', () => {
+  output.clear()
+})
+
+div(
+  update,
+  add,
+  prepend,
+  remove,
+  clear,
+  output
+)
+      `
+    }
+  ]}
+/>
+
+## Method chaining
+
+Composition methods return the current `UIElement`, allowing operations to be chained.
+
+```js id="q8m4vx"
+const app = new UIElement({
+  element: 'div'
+})
+  .append(
+    new UIElement({ element: 'h1' }),
+    new UIElement({ element: 'p' })
+  )
+  .style({
+    padding: '1rem'
+  })
+```
+
+This makes it possible to compose and configure elements in a single expression.
+
+See [Chaining](../../../concepts/chaining/) for more examples.
+
+## API summary
+
+| Method | Description | Returns |
+| --- | --- | --- |
+| `append(...elements)` | Appends children at the end. | `UIElement` |
+| `prepend(...elements)` | Inserts children at the beginning. | `UIElement` |
+| `insertAt(index, ...elements)` | Inserts children at a specified index. | `UIElement` |
+| `insertBefore(reference, ...elements)` | Inserts children before a reference. | `UIElement` |
+| `insertAfter(reference, ...elements)` | Inserts children after a reference. | `UIElement` |
+| `remove(...elements)` | Removes children or indices. | `UIElement` |
+| `clear()` | Removes all managed children. | `UIElement` |
+| `setText(content)` | Replaces children with text content. | `UIElement` |
+
+## Related APIs
+
+- [Properties](../properties/) — Access the underlying DOM element and UI structure.
+- [Lifecycle](../lifecycle/) — Mount and unmount UI elements.
+- [Attributes](../attributes/) — Manage DOM attributes.
+- [Styling](../styling/) — Apply CSS styles.
+- [Chaining](../../../concepts/chaining/) — Method chaining in ZikoJS.

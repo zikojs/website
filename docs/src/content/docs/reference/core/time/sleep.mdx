@@ -1,0 +1,118 @@
+---
+title: Time | sleep
+description: Pause asynchronous execution for a specified duration using a Promise-based delay utility in ZikoJS.
+sidebar:
+    label: sleep
+---
+
+import { Aside } from '@astrojs/starlight/components'
+
+The `sleep` function creates a Promise that resolves after a specified delay.
+
+It provides a simple way to introduce pauses into asynchronous workflows using `async/await`, without manually creating Promises or managing timers.
+
+## Import
+
+```js
+import { sleep } from 'ziko/time'
+```
+
+## Syntax
+
+```ts
+sleep(ms: number): Promise<void>
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `ms` | `number` | The delay in milliseconds before the Promise resolves. |
+
+## Return value
+
+Returns a `Promise<void>` that resolves after the specified delay. The Promise does not return a value.
+
+## Examples
+
+### Basic usage
+
+```js
+await sleep(1000)
+
+console.log('One second elapsed!')
+```
+
+### Using async/await
+
+```js
+async function run() {
+    console.log('Starting...')
+
+    await sleep(2000)
+
+    console.log('Continuing after two seconds.')
+}
+
+run()
+```
+
+### Sequential delays
+
+Multiple `sleep` calls can be combined to introduce pauses between operations.
+
+```js
+async function sequence() {
+    console.log('Step 1')
+
+    await sleep(1000)
+
+    console.log('Step 2')
+
+    await sleep(1000)
+
+    console.log('Step 3')
+}
+
+sequence()
+```
+
+### Creating a countdown
+
+```js
+async function countdown() {
+    for (let i = 5; i > 0; i--) {
+        console.log(i)
+        await sleep(1000)
+    }
+
+    console.log('Go!')
+}
+
+countdown()
+```
+
+## Behavior and limitations
+
+- The delay is expressed in milliseconds.
+- The returned Promise resolves after the timer expires.
+- The Promise resolves with `undefined`.
+- `sleep` does not block the JavaScript execution thread.
+- The actual delay may be longer than requested due to event-loop scheduling.
+- Unlike `timeout`, `sleep` does not expose a timer identifier or cancellation method.
+
+<Aside type="tip">
+    `sleep` is useful when you need to pause an asynchronous sequence. It does not stop other JavaScript tasks, timers, or browser interactions from running while the Promise is pending.
+</Aside>
+
+## API reference
+
+```ts
+export declare const sleep: (ms: number) => Promise<void>
+```
+
+## See also
+
+- [`timeout`](../timeout/) : Schedule a function to execute after a delay.
+- [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise) : JavaScript asynchronous programming primitive.
+- [setTimeout()](https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout) : Schedule a callback after a delay.

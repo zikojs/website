@@ -1,0 +1,246 @@
+---
+title: UIElement | Lifecycle
+description: Manage mounting, unmounting, destruction, and client-side hydration.
+sidebar:
+  label: UIElement Lifecycle
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components'
+import { Notebook } from '@zikojs/astro-notebook'
+
+`UIElement` provides methods for controlling its presence in the DOM and managing its client-side lifecycle.
+
+These methods cover four main concerns:
+
+- **Mounting:** inserting an element into a DOM target.
+- **Unmounting:** removing an element without destroying its instance.
+- **Destruction:** cleaning up registered event listeners and marking the instance as destroyed.
+- **Hydration:** registering interactive elements with the client-side hydration system.
+
+## Mounting elements
+
+### `mount(target?)`
+
+Mounts the element into a DOM target.
+
+```js
+const app = new UIElement({
+    element: 'div',
+    autoMount: false
+})
+
+app.mount(document.body)
+```
+
+The target can be either a native DOM element or another `UIElement`.
+
+```js
+const parent = new UIElement({
+    element: 'main'
+})
+
+app.mount(parent)
+```
+
+When a `UIElement` is supplied, its underlying DOM element is used as the target.
+
+If no target is supplied, the element's configured `target` is used.
+
+Returns the current `UIElement`.
+
+## Unmounting elements
+
+### `unmount()`
+
+Removes the element from its managed parent or mounting target.
+
+```js
+app.unmount()
+```
+
+Unmounting does not destroy the `UIElement`. Its instance remains available and can be mounted again later.
+
+```js
+app.unmount()
+app.mount(document.body)
+```
+
+Returns the current `UIElement`.
+
+<Aside type="tip" title="Unmounting preserves the instance">
+
+Use `unmount()` when you temporarily want to remove an element from the DOM but intend to reuse it later.
+
+</Aside>
+
+## Destroying elements
+
+### `destroy()`
+
+Destroys the element's registered event listeners and unmounts it.
+
+```js
+app.destroy()
+```
+
+The method:
+
+- Unmounts the element.
+- Aborts its internal event controller.
+- Clears registered event callbacks.
+- Marks the element as destroyed.
+
+Calling `destroy()` more than once has no additional effect.
+
+After destruction, event registration and event dispatch through the instance are ignored.
+
+Returns the current `UIElement`.
+
+<Aside type="caution" title="Destruction is different from unmounting">
+
+Unlike `unmount()`, `destroy()` marks the instance as destroyed. It should be used when the element is no longer needed.
+
+</Aside>
+
+## Client-side hydration
+
+### `useClient(directive?)`
+
+Marks an element as interactive for client-side hydration.
+
+```js
+const button = new UIElement({
+    element: 'button'
+})
+
+button.useClient()
+```
+
+The method registers the element with the ZikoJS hydration system and assigns a hydration index.
+
+An optional directive can be provided:
+
+```js
+button.useClient('load')
+```
+
+The directive is stored in the `data-hydration-directive` attribute.
+
+Calling `useClient()` repeatedly does not register the same element multiple times. A supplied directive can still be updated.
+
+Returns the current `UIElement`.
+
+### `isInteractive()`
+
+Returns whether the element has been marked as interactive.
+
+```js
+console.log(button.isInteractive())
+```
+
+The method returns a boolean.
+
+## Automatic mounting
+
+The constructor accepts an `autoMount` option.
+
+```js
+const app = new UIElement({
+    element: 'div',
+    autoMount: false
+})
+```
+
+When enabled, the element is mounted during initialization.
+
+If omitted, the value is taken from:
+
+```js
+__Ziko__.__Config__.default.autoMount
+```
+
+The default mounting target is obtained from the configured target or `document.body`.
+
+<Aside type="note" title="Controlling automatic mounting">
+
+Set `autoMount: false` when you want to configure an element before explicitly inserting it into the DOM.
+
+</Aside>
+
+## Interactive example
+
+This example demonstrates the difference between mounting, unmounting, and destruction.
+
+You can mount the element, temporarily remove it, mount it again, and finally destroy it.
+
+<Notebook
+    cells={[
+        {
+            type: 'code',
+            code: `import { UIElement } from 'ziko'
+import { tags } from 'ziko/dom'
+
+const { div, button, p } = tags
+
+const app = new UIElement({
+    element: 'div',
+    autoMount: false
+})
+
+app.append('Hello ZikoJS')
+
+const status = p('Status: Created')
+
+const log = message => {
+    console.log(message)
+    status.setText('Status: ' + message)
+}
+
+const mountButton = button('Mount').on('click', () => {
+    app.mount(document.body)
+    log('Mounted')
+})
+
+const unmountButton = button('Unmount').on('click', () => {
+    app.unmount()
+    log('Unmounted — instance preserved')
+})
+
+const remountButton = button('Mount again').on('click', () => {
+    app.mount(document.body)
+    log('Mounted again')
+})
+
+const destroyButton = button('Destroy').on('click', () => {
+    app.destroy()
+    log('Destroyed')
+})
+
+div(
+    mountButton,
+    unmountButton,
+    remountButton,
+    destroyButton,
+    status
+)`
+        }
+    ]}
+/>
+
+## API summary
+
+| Method | Description | Returns |
+| --- | --- | --- |
+| `mount(target?)` | Inserts the element into a DOM target. | `UIElement` |
+| `unmount()` | Removes the element without destroying the instance. | `UIElement` |
+| `destroy()` | Unmounts the element and cleans up registered event listeners. | `UIElement` |
+| `useClient(directive?)` | Registers the element for client-side hydration. | `UIElement` |
+| `isInteractive()` | Checks its hydration-related interactive state. | `boolean` |
+
+## Related APIs
+
+- [Events](../events/) — Register, dispatch, and clean up event listeners.
+- [Composition](../composition/) — Compose and manipulate UI elements.
+- [Attributes](../attributes/) — Manage DOM attributes, including hydration-related attributes.
+- [Chaining](../../../concepts/chaining/) — Understand method chaining in ZikoJS.

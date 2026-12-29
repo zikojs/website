@@ -1,0 +1,398 @@
+---
+title: useThread
+description: Execute JavaScript functions in background Web Workers with ZikoJS.
+---
+
+import { Aside, LinkCard } from '@astrojs/starlight/components'
+import { Notebook } from '@zikojs/astro-notebook'
+
+`useThread` executes a function in a separate [Web Worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers), allowing computational work to run without blocking the main JavaScript thread.
+
+It provides a simple callback-based API for sending a function and its arguments to a worker, receiving its result, and managing the worker's lifecycle.
+
+```js
+import { useThread } from 'ziko/hooks'
+
+useThread(
+  (a, b) => a + b,
+  (result, error) => {
+    if (error) return console.error(error)
+    console.log(result)
+  },
+  [10, 20]
+)
+```
+
+The example executes the addition in a worker and logs the result when the task completes.
+
+## Installation and import
+
+`useThread` and `Thread` are exported from `ziko/hooks`.
+
+```js
+import { useThread, Thread } from 'ziko/hooks'
+```
+
+## Basic usage
+
+The `useThread` function accepts a function, a callback, and an optional array of arguments.
+
+```js
+import { useThread } from 'ziko/hooks'
+
+useThread(
+  (a, b) => a + b,
+  (result, error) => {
+    if (error) {
+      console.error(error)
+      return
+    }
+
+    console.log('Result:', result)
+  },
+  [10, 20]
+)
+```
+
+The callback receives two parameters:
+
+- `result`: the value returned by the worker function.
+- `error`: an optional error message. It is `undefined` when execution succeeds.
+
+On success, the callback receives `30` and `undefined`.
+
+## How it works
+
+When a thread is created, ZikoJS:
+
+1. Creates a worker script using a `Blob`.
+2. Creates a temporary object URL for the worker.
+3. Starts a Web Worker.
+4. Serializes the supplied function and sends it, together with its arguments, to the worker.
+5. Executes the function and awaits its result.
+6. Sends the result or an error message back to the main thread.
+7. Invokes the callback associated with the task.
+
+Each task receives a unique identifier, allowing multiple requests to be processed independently.
+
+<Aside type="caution" title="Functions must be self-contained">
+
+The worker executes the function from its serialized source code. It cannot access variables from the original lexical scope.
+
+Pass external values through the `args` parameter instead of relying on closures.
+
+</Aside>
+
+For example:
+
+```js
+const multiplier = 10
+
+// Incorrect: multiplier is not available inside the worker.
+useThread(
+  value => value * multiplier,
+  callback,
+  [5]
+)
+
+// Correct: pass the value explicitly.
+useThread(
+  (value, multiplier) => value * multiplier,
+  callback,
+  [5, multiplier]
+)
+```
+
+The function and its arguments must also be compatible with the worker's serialization and message-passing requirements.
+
+## Interactive example
+
+The following example calculates the sum of a large sequence in a background worker. The main thread remains available while the worker performs the computation.
+
+<Notebook
+  cells={[
+    {
+      type: 'code',
+      code: `import { useThread } from "ziko/hooks";
+import { tags } from "ziko/dom";
+const { div, button, p } = tags;
+const output = div().style({
+    padding: "12px",
+    border: "1px solid #64748b",
+    borderRadius: "8px",
+    minHeight: "80px",
+});
+const calculate = button("Calculate sum").on("click", () => {
+    output.append(p("Calculation started..."));
+    useThread(
+        (limit) => {
+            let sum = 0;
+            for (let i = 1; i <= limit; i++) {
+                sum += i;
+            }
+            return sum;
+        },
+        (result, error) => {
+            if (error) {
+                output.append(p("Error: " + error));
+                return;
+            }
+            output.append(p("Result: " + result));
+            console.log("Calculation result:", result);
+        },
+        [100_000_000],
+    );
+});
+div(calculate, output);`
+    }
+  ]}
+/>
+
+The calculation runs independently of the main thread. The callback executes on the main thread when the worker responds.
+
+## Managing a thread
+
+For more control, ZikoJS exposes the `Thread` class.
+
+Unlike `useThread`, which is designed for a single task by default, `Thread` allows you to submit multiple tasks to the same worker.
+
+### Creating a thread
+
+```js
+import { Thread } from 'ziko/hooks'
+
+const thread = new Thread()
+```
+
+Creating a `Thread` instance starts a Web Worker.
+
+### Executing tasks
+
+Use `.call()` to execute a function inside the worker.
+
+```js
+thread.call(
+  (a, b) => a + b,
+  (result, error) => {
+    if (error) return console.error(error)
+
+    console.log('Result:', result)
+  },
+  [10, 20]
+)
+```
+
+The method accepts four arguments:
+
+| Argument | Description |
+| --- | --- |
+| `func` | Function to execute in the worker. |
+| `callback` | Receives the result and an optional error message. |
+| `args` | Arguments passed to the function. Defaults to `[]`. |
+| `close` | Whether to close the worker after pending tasks finish. Defaults to `false`. |
+
+`.call()` returns the current `Thread` instance, allowing method chaining.
+
+### Multiple tasks
+
+A thread can process multiple tasks, including concurrent requests.
+
+```js
+const thread = new Thread()
+
+thread.call(
+  value => value * value,
+  (result, error) => console.log('Square:', result),
+  [5]
+)
+
+thread.call(
+  value => value ** 3,
+  (result, error) => console.log('Cube:', result),
+  [5]
+)
+```
+
+Each request is tracked independently. Its callback is invoked when the corresponding worker response arrives.
+
+### Closing a thread
+
+You can request the worker to close after all pending tasks have completed by passing `true` as the fourth argument.
+
+```js
+thread.call(
+  value => value * 2,
+  (result, error) => console.log(result),
+  [10],
+  true
+)
+```
+
+Once closure has been requested:
+
+- No additional tasks can be submitted.
+- Existing pending tasks are allowed to complete.
+- The worker terminates after all pending tasks have completed.
+
+<Aside type="note" title="Closing behavior">
+
+The `close` argument requests closure; it does not immediately interrupt pending tasks. This makes it possible to finish outstanding work before terminating the worker.
+
+</Aside>
+
+### Terminating a thread manually
+
+Use `.terminate()` to stop the worker immediately.
+
+```js
+const thread = new Thread()
+
+thread.call(
+  value => value * 2,
+  (result, error) => console.log(result),
+  [10]
+)
+
+thread.terminate()
+```
+
+If tasks are still pending, their callbacks are invoked with:
+
+- `result`: `undefined`
+- `error`: `"Thread terminated before the task completed"`
+
+Calling `.terminate()` multiple times is safe.
+
+## useThread vs Thread
+
+Both APIs use the same underlying `Thread` implementation, but they serve different use cases.
+
+| Feature | `useThread` | `Thread` |
+| --- | --- | --- |
+| Creates a worker | Yes | Yes |
+| Executes a task | Yes | Through `.call()` |
+| Default behavior | Closes after completion | Keeps worker open |
+| Multiple tasks | Not by default | Yes |
+| Manual termination | Through returned instance | Yes |
+| Returns | `Thread` instance | `Thread` instance from `.call()` |
+
+### Reusing the worker with useThread
+
+`useThread` also accepts a fourth argument to control whether the worker closes after its pending tasks complete.
+
+```js
+const thread = useThread(
+  value => value * 2,
+  (result, error) => console.log(result),
+  [10],
+  false
+)
+
+// The worker remains available for more tasks.
+thread.call(
+  value => value + 5,
+  (result, error) => console.log(result),
+  [10]
+)
+```
+
+The default value is `true`, so the worker normally closes after the initial task finishes.
+
+## Error handling
+
+Errors can occur during worker execution or while communicating with the worker.
+
+### Errors inside the worker function
+
+If the supplied function throws an error, the callback receives `undefined` as its result and the error message as its second argument.
+
+```js
+useThread(
+  () => {
+    throw new Error('Something went wrong')
+  },
+  (result, error) => {
+    console.log(result) // undefined
+    console.log(error)  // "Something went wrong"
+  }
+)
+```
+
+Non-`Error` exceptions are also converted into strings.
+
+### Worker errors
+
+If the worker encounters an execution error, all pending callbacks are notified with the error message. The worker is then terminated.
+
+### Callback errors
+
+Errors thrown inside a callback are caught and reported through `console.error`. They do not prevent other pending callbacks from being processed.
+
+## API reference
+
+### useThread
+
+```ts
+function useThread<TArgs extends unknown[], TResult>(
+  func: ThreadFunction<TArgs, TResult>,
+  callback: ThreadCallback<TResult>,
+  args?: TArgs,
+  close?: boolean
+): Thread
+```
+
+Creates a thread, executes a task, and requests closure by default.
+
+| Parameter | Type | Default |
+| --- | --- | --- |
+| `func` | `ThreadFunction<TArgs, TResult>` | Required |
+| `callback` | `ThreadCallback<TResult>` | Required |
+| `args` | `TArgs` | `[]` |
+| `close` | `boolean` | `true` |
+
+**Returns:** `Thread`
+
+### Thread
+
+```ts
+class Thread {
+  constructor()
+
+  call<TArgs extends unknown[], TResult>(
+    func: ThreadFunction<TArgs, TResult>,
+    callback: ThreadCallback<TResult>,
+    args?: TArgs,
+    close?: boolean
+  ): this
+
+  terminate(): void
+}
+```
+
+| Method | Description |
+| --- | --- |
+| `constructor()` | Creates and starts a worker. |
+| `call(func, callback, args?, close?)` | Executes a task in the worker. |
+| `terminate()` | Immediately terminates the worker and notifies pending callbacks. |
+
+### Types
+
+```ts
+type ThreadCallback<TResult = unknown> = (
+  result: TResult | undefined,
+  error?: string
+) => void
+
+type ThreadFunction<
+  TArgs extends unknown[] = unknown[],
+  TResult = unknown
+> = (...args: TArgs) => TResult | Promise<TResult>
+```
+
+`ThreadFunction` supports both synchronous and asynchronous functions.
+
+## Related resources
+
+- [Web Workers API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API)
+- [Worker.postMessage()](https://developer.mozilla.org/en-US/docs/Web/API/Worker/postMessage)
+- [Structured clone algorithm](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm)

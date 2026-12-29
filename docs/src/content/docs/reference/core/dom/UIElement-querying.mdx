@@ -1,0 +1,267 @@
+---
+title: UIElement | Querying
+description: Search and traverse children managed by UIElement.
+sidebar:
+  label: UIElement Querying
+  order: 6
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+import { Notebook } from '@zikojs/astro-notebook'
+
+# Querying and traversal
+
+`UIElement` exposes methods for querying and traversing its managed child collection.
+
+These methods delegate to the element's `UIStore`. They work with the ZikoJS UI structure and return managed UI nodes rather than arbitrary native DOM elements.
+
+This API combines selector-based queries with familiar array-like operations.
+
+## Selector-based queries
+
+### `querySelector(selector)`
+
+Returns the first matching managed child.
+
+```js
+const result = container.querySelector('.item')
+```
+
+The selector is evaluated against the managed UI collection.
+
+### `querySelectorAll(selector)`
+
+Returns all matching managed children.
+
+```js
+const results = container.querySelectorAll('.item')
+```
+
+### `getItemById(id)`
+
+Finds a managed child by its ID.
+
+```js
+const item = container.getItemById('profile')
+```
+
+### `getItemsByTagName(tag)`
+
+Returns managed children matching a tag name.
+
+```js
+const paragraphs = container.getItemsByTagName('p')
+```
+
+### `getItemsByClassName(className)`
+
+Returns managed children matching a class name.
+
+```js
+const items = container.getItemsByClassName('item')
+```
+
+<Aside type="note" title="Managed UI queries">
+
+These methods search the managed UI structure. They should not be confused with native DOM methods such as `document.querySelector()` or `element.querySelectorAll()`.
+
+</Aside>
+
+## Accessing children by index
+
+### `at(index)`
+
+Returns the child at a specified index.
+
+```js
+const first = container.at(0)
+const last = container.at(-1)
+```
+
+Negative indices count backward from the end of the collection.
+
+## Array-like traversal
+
+Because the managed children are stored in a `UIStore`, `UIElement` also exposes familiar collection operations.
+
+### `find(condition)`
+
+Returns the first child matching a condition.
+
+```js
+const result = container.find(item =>
+    item.attr.id === 'profile'
+)
+```
+
+The condition receives the managed child.
+
+### `filter(condition)`
+
+Returns the children matching a condition.
+
+```js
+const results = container.filter(item =>
+    item.attr.class === 'item'
+)
+```
+
+### `forEach(callback)`
+
+Iterates over the managed children.
+
+```js
+container.forEach(item => {
+    console.log(item.element)
+})
+```
+
+Returns the current `UIElement`, allowing method chaining.
+
+### `map(callback)`
+
+Maps the managed children into a new array.
+
+```js
+const elements = container.map(item =>
+    item.element
+)
+```
+
+Returns the result of the underlying `UIStore.map()` operation.
+
+<Tabs>
+    <TabItem label="find()">
+        Returns one matching child:
+
+        ```js
+        const item = container.find(item =>
+            item.attr.id === 'profile'
+        )
+        ```
+    </TabItem>
+    <TabItem label="filter()">
+        Returns all matching children:
+
+        ```js
+        const items = container.filter(item =>
+            item.attr.class === 'item'
+        )
+        ```
+    </TabItem>
+    <TabItem label="map()">
+        Transforms the collection into a new array:
+
+        ```js
+        const elements = container.map(item =>
+            item.element
+        )
+        ```
+    </TabItem>
+</Tabs>
+
+## Interactive example
+
+The following example creates a collection of managed UI elements and demonstrates querying, filtering, and traversing it.
+
+<Notebook
+    cells={[
+        {
+            type: 'code',
+            code: `import { UIElement } from 'ziko'
+
+const container = new UIElement({
+    element: 'div',
+    autoMount: false
+})
+
+const createItem = (id, className, content) => {
+    const item = new UIElement({
+        element: 'p'
+    })
+
+    item.setAttr({
+        id,
+        class: className
+    })
+
+    item.setText(content)
+
+    return item
+}
+
+const first = createItem('first', 'item', 'First item')
+const second = createItem('second', 'item featured', 'Second item')
+const third = createItem('third', 'other', 'Third item')
+
+container.append(first, second, third)
+
+console.log('First child:', container.at(0).text)
+console.log('Last child:', container.at(-1).text)
+
+console.log(
+    'By ID:',
+    container.getItemById('second').text
+)
+
+console.log(
+    'By tag:',
+    container.getItemsByTagName('p').length
+)
+
+console.log(
+    'By class:',
+    container.getItemsByClassName('item').map(item => item.text)
+)
+
+console.log(
+    'First matching item:',
+    container.find(item => item.attr.id === 'second').text
+)
+
+console.log(
+    'Featured items:',
+    container.filter(item => item.attr.class.includes('featured')).map(item => item.text)
+)
+
+container.forEach(item => {
+    console.log('Managed child:', item.element)
+})
+
+console.log(
+    'Native elements:',
+    container.map(item => item.element)
+)`
+        }
+    ]}
+/>
+
+## UIStore relationship
+
+The querying methods are delegated to `UIStore`, which is responsible for managing and traversing the UI child collection.
+
+This means that querying and traversal operate on the managed UI structure and preserve access to `UIElement` instances.
+
+For more information, see the [UIStore reference](../ui-store/).
+
+## API summary
+
+| Method | Description |
+| --- | --- |
+| `querySelector(selector)` | Returns the first matching managed child. |
+| `querySelectorAll(selector)` | Returns all matching managed children. |
+| `getItemById(id)` | Finds a managed child by ID. |
+| `getItemsByTagName(tag)` | Returns managed children matching a tag name. |
+| `getItemsByClassName(className)` | Returns managed children matching a class name. |
+| `at(index)` | Returns a child at the specified index. |
+| `find(condition)` | Returns the first child matching a condition. |
+| `filter(condition)` | Returns children matching a condition. |
+| `forEach(callback)` | Iterates over managed children. |
+| `map(callback)` | Maps managed children into a new array. |
+
+## Related APIs
+
+- [Properties](../properties/) — Access managed children through `items` and related properties.
+- [Composition](../composition/) — Add, remove, and rearrange managed children.
+- [Attributes](../attributes/) — Read and modify attributes used in queries.
+- [UIStore](../ui-store/) — Understand the collection behind UIElement querying.

@@ -1,0 +1,745 @@
+---
+title: useEventEmitter
+description: Create and manage typed event emitters for communication between parts of an application.
+sidebar:
+  label: useEventEmitter
+  order: 5
+---
+
+`useEventEmitter` is a utility for creating and managing **event emitters** in ZikoJS.
+
+It provides a lightweight event-driven communication mechanism that allows different parts of an application to communicate without depending directly on each other.
+
+An emitter maintains a collection of named events and their listeners. You can register callbacks, emit events with arguments, listen for events only once, and remove listeners when they are no longer needed.
+
+It is particularly useful for:
+
+- **Component communication:** communicate between independent UI elements.
+- **Event-driven architecture:** coordinate application behavior through named events.
+- **Decoupled modules:** allow different modules to communicate without direct references.
+- **Asynchronous workflows:** wait for events using Promises.
+- **Resource management:** manage subscriptions with `AbortController`.
+
+Unlike `useState`, `useEventEmitter` does not create reactive state. It creates an `EventEmitter` instance that manages event subscriptions and dispatching.
+
+## Import
+
+```js
+import { useEventEmitter, EventEmitter } from 'ziko/hooks'
+```
+
+## Creating an emitter
+
+Use `useEventEmitter()` to create a new event emitter:
+
+```js
+const emitter = useEventEmitter()
+```
+
+Every call creates an independent `EventEmitter` instance.
+
+You can also instantiate the class directly:
+
+```js
+const emitter = new EventEmitter()
+```
+
+Both approaches expose the same event API.
+
+### Maximum listeners
+
+An emitter accepts an optional `maxListeners` argument.
+
+```js
+const emitter = useEventEmitter(20)
+```
+
+The default maximum is `10` listeners per event.
+
+This value controls when a possible memory leak warning is displayed. It does not prevent additional listeners from being registered.
+
+Use `0` to disable the warning:
+
+```js
+const emitter = useEventEmitter(0)
+```
+
+## Registering listeners
+
+Use `.on(event, listener)` to register a callback for an event.
+
+```js
+const emitter = useEventEmitter()
+
+emitter.on('message', value => {
+  console.log('Received:', value)
+})
+
+emitter.emit('message', 'Hello ZikoJS')
+
+// Received: Hello ZikoJS
+```
+
+The listener is called whenever the corresponding event is emitted.
+
+### Multiple arguments
+
+Events can carry multiple arguments.
+
+```js
+emitter.on('user:created', (name, age) => {
+  console.log(name, age)
+})
+
+emitter.emit('user:created', 'Zakaria', 28)
+
+// Zakaria 28
+```
+
+The listener receives the emitted arguments in the same order.
+
+### Multiple listeners
+
+You can register multiple listeners for the same event.
+
+Each listener is called when the event is emitted.
+
+```js
+const emitter = useEventEmitter()
+
+emitter.on('notification', message => {
+  console.log('Logger:', message)
+})
+
+emitter.on('notification', message => {
+  console.log('UI:', message)
+})
+
+emitter.emit('notification', 'New notification')
+
+// Logger: New notification
+// UI: New notification
+```
+
+Listeners are executed in registration order.
+
+## One-time listeners
+
+Use `.once(event, listener)` to register a listener that runs only once.
+
+After its first execution, the listener is automatically removed.
+
+```js
+const emitter = useEventEmitter()
+
+emitter.once('ready', () => {
+  console.log('Application is ready')
+})
+
+emitter.emit('ready')
+// Application is ready
+
+emitter.emit('ready')
+// Nothing happens
+```
+
+Like `.on()`, `.once()` supports multiple arguments:
+
+```js
+emitter.once('data', (name, value) => {
+  console.log(name, value)
+})
+
+emitter.emit('data', 'temperature', 25)
+```
+
+The listener is removed before its callback executes. This also means it cannot be triggered again if the callback itself emits the same event.
+
+## Emitting events
+
+Use `.emit(event, ...args)` to dispatch an event.
+
+```js
+const emitter = useEventEmitter()
+
+emitter.on('message', message => {
+  console.log(message)
+})
+
+const emitted = emitter.emit('message', 'Hello')
+
+console.log(emitted) // true
+```
+
+The method returns a boolean:
+
+| Return value | Meaning |
+| --- | --- |
+| `true` | At least one listener was registered for the event or a matching wildcard listener was registered. |
+| `false` | No listeners were registered for the event. |
+
+Emitting an event without listeners does not throw an error.
+
+```js
+const result = emitter.emit('unknown')
+
+console.log(result) // false
+```
+
+## Wildcard listeners
+
+The special event name `'*'` allows you to listen to all emitted events.
+
+A wildcard listener receives the event name as its first argument, followed by the emitted arguments.
+
+```js
+const emitter = useEventEmitter()
+
+emitter.on('*', (event, ...args) => {
+  console.log('Event:', event)
+  console.log('Arguments:', args)
+})
+
+emitter.emit('user:created', 'Zakaria')
+emitter.emit('user:deleted', 42)
+```
+
+The output is:
+
+```text
+Event: user:created
+Arguments: ['Zakaria']
+
+Event: user:deleted
+Arguments: [42]
+```
+
+Wildcard listeners are useful for logging, debugging, monitoring, and implementing centralized event handling.
+
+Emitting `'*'` itself does not invoke the wildcard listener twice.
+
+## Removing listeners
+
+Use `.off(event, listener)` to remove a previously registered listener.
+
+```js
+const emitter = useEventEmitter()
+
+const handler = message => {
+  console.log(message)
+}
+
+emitter.on('message', handler)
+
+emitter.emit('message', 'Hello')
+// Hello
+
+emitter.off('message', handler)
+
+emitter.emit('message', 'Hello again')
+// Nothing happens
+```
+
+The original callback reference must be provided.
+
+Calling `.off()` removes all registrations matching that callback for the specified event, including a listener registered with `.once()`.
+
+```js
+const handler = value => console.log(value)
+
+emitter.once('message', handler)
+
+// Remove it before it executes
+emitter.off('message', handler)
+```
+
+### Removing all listeners for an event
+
+Use `.remove(event)` to remove every listener associated with a particular event.
+
+```js
+const emitter = useEventEmitter()
+
+emitter.on('message', console.log)
+emitter.on('message', value => console.log('Second:', value))
+
+emitter.remove('message')
+
+console.log(emitter.listenerCount('message')) // 0
+```
+
+### Removing listeners globally
+
+Use `.removeAllListeners()` to remove listeners from every event.
+
+You can also pass an event name to remove listeners for only that event.
+
+```js
+const emitter = useEventEmitter()
+
+emitter.on('message', console.log)
+emitter.on('ready', console.log)
+
+emitter.removeAllListeners('message')
+
+// The ready listener remains.
+
+emitter.removeAllListeners()
+
+// All listeners are removed.
+```
+
+### Clearing the emitter
+
+`.clear()` is a convenient way to remove all registered listeners.
+
+```js
+const emitter = useEventEmitter()
+
+emitter.on('message', console.log)
+emitter.on('ready', console.log)
+
+emitter.clear()
+
+console.log(emitter.eventNames()) // []
+```
+
+## Waiting for events
+
+Use `.waitFor(event)` to wait for the next occurrence of an event.
+
+It returns a Promise that resolves when the event is emitted.
+
+```js
+const emitter = useEventEmitter()
+
+const message = emitter.waitFor('message')
+
+emitter.emit('message', 'Hello')
+
+console.log(await message) // 'Hello'
+```
+
+The resolved value depends on the number of emitted arguments:
+
+| Emitted arguments | Promise resolution |
+| --- | --- |
+| No arguments | `undefined` |
+| One argument | The argument itself |
+| Multiple arguments | An array containing the arguments |
+
+For example:
+
+```js
+const emitter = useEventEmitter()
+
+const result = emitter.waitFor('data')
+
+emitter.emit('data', 10, 20, 30)
+
+console.log(await result) // [10, 20, 30]
+```
+
+The listener created by `waitFor()` is automatically removed after the Promise resolves.
+
+### Timeout
+
+You can provide a `timeout` option to limit how long the emitter waits for an event.
+
+The timeout is expressed in milliseconds.
+
+```js
+const emitter = useEventEmitter()
+
+try {
+  const result = await emitter.waitFor('response', {
+    timeout: 5000
+  })
+
+  console.log(result)
+} catch (error) {
+  if (error.name === 'TimeoutError') {
+    console.log('Waiting for response timed out')
+  }
+}
+```
+
+If the event is not emitted before the timeout expires, the Promise rejects with an error whose name is `TimeoutError`.
+
+The timeout must be a non-negative finite number.
+
+### AbortSignal
+
+Both `.on()` and `.once()` accept an optional `signal` option.
+
+The listener is automatically removed when the associated `AbortController` is aborted.
+
+```js
+const emitter = useEventEmitter()
+const controller = new AbortController()
+
+emitter.on('message', value => {
+  console.log(value)
+}, {
+  signal: controller.signal
+})
+
+emitter.emit('message', 'Hello')
+// Hello
+
+controller.abort()
+
+emitter.emit('message', 'Ignored')
+// Nothing happens
+```
+
+An already-aborted signal prevents the listener from being registered.
+
+You can also use an `AbortSignal` with `.waitFor()` to cancel a pending Promise.
+
+```js
+const emitter = useEventEmitter()
+const controller = new AbortController()
+
+const pending = emitter.waitFor('response', {
+  signal: controller.signal
+})
+
+controller.abort()
+
+try {
+  await pending
+} catch (error) {
+  console.log(error.name) // AbortError
+}
+```
+
+If the signal is aborted with an `Error` reason, that error is used to reject the Promise.
+
+```js
+const controller = new AbortController()
+const reason = new Error('Operation cancelled')
+
+const pending = emitter.waitFor('response', {
+  signal: controller.signal
+})
+
+controller.abort(reason)
+
+try {
+  await pending
+} catch (error) {
+  console.log(error === reason) // true
+}
+```
+
+Both timeout and abort automatically clean up the pending listener.
+
+## Inspecting listeners
+
+An emitter provides methods to inspect its registered listeners and event names.
+
+### `listenerCount(event)`
+
+Returns the number of listeners registered for an event.
+
+```js
+const emitter = useEventEmitter()
+
+emitter.on('message', () => {})
+emitter.on('message', () => {})
+
+console.log(emitter.listenerCount('message')) // 2
+```
+
+It returns `0` when no listeners are registered.
+
+### `eventNames()`
+
+Returns an array containing the names of events that currently have registered listeners.
+
+```js
+const emitter = useEventEmitter()
+
+emitter.on('message', () => {})
+emitter.on('ready', () => {})
+
+console.log(emitter.eventNames())
+// ['message', 'ready']
+```
+
+An event name disappears from this list when its last listener is removed.
+
+Wildcard registrations are included as `'*'`.
+
+## Configuring maximum listeners
+
+The emitter warns when the number of listeners for an event exceeds its configured maximum.
+
+You can change this value at any time using `.setMaxListeners(max)`.
+
+```js
+const emitter = useEventEmitter()
+
+emitter.setMaxListeners(20)
+```
+
+The maximum must be a non-negative integer.
+
+```js
+emitter.setMaxListeners(0)  // Disable warnings
+emitter.setMaxListeners(10) // Restore the default
+```
+
+Invalid values such as negative numbers, fractions, and `NaN` throw a `RangeError`.
+
+The limit is a warning threshold, not a restriction on how many listeners can be registered.
+
+## Error handling
+
+If a listener throws an error while an event is being emitted, the emitter catches the error and reports it through `console.error()`.
+
+Other listeners continue to execute.
+
+```js
+const emitter = useEventEmitter()
+
+emitter.on('task', () => {
+  throw new Error('Something went wrong')
+})
+
+emitter.on('task', () => {
+  console.log('The next listener still runs')
+})
+
+emitter.emit('task')
+```
+
+An error in one listener does not prevent the remaining listeners from being called.
+
+## Interactive example
+
+The following example uses an event emitter to coordinate independent UI elements.
+
+The counter display does not need to know which button emitted the event. It simply listens for the `count:change` event.
+
+Click the buttons to emit events and observe the listener output in the console.
+
+import { Notebook } from '@zikojs/astro-notebook'
+
+<Notebook
+  cells={[
+    {
+      type: 'code',
+      code: `import { useEventEmitter } from 'ziko/hooks';
+import { tags } from 'ziko/dom'
+const { div, button } = tags
+const emitter = useEventEmitter()
+let count = 0
+const increment = button('Increment').on('click', 
+    () => emitter.emit('count:change', ++count)
+)
+const decrement = button('Decrement').on('click', 
+    () => emitter.emit('count:change', --count)
+)  
+const off = button('Stop watching').on('click', 
+    () => emitter.off('count:change')
+)  
+const CONSOLE_TARGET = div().style({
+    height : '200px',
+    overflow : 'auto',
+})
+emitter.on('count:change', value => {
+    CONSOLE_TARGET.prepend(
+        console.log('Count changed:', value)
+    )
+})`
+    }
+  ]}
+/>
+
+## TypeScript support
+
+`EventEmitter` and `useEventEmitter` support typed event maps.
+
+Define an interface describing your events and their payloads, then pass it as the generic type argument.
+
+```ts
+interface AppEvents {
+  message: { text: string }
+  count: number
+  ready: void
+  data: [string, number]
+}
+
+const emitter = useEventEmitter<AppEvents>()
+```
+
+The event map provides type information for event names, listener arguments, and emitted payloads.
+
+### Typed listeners
+
+For events with a single payload, the listener receives one argument.
+
+```ts
+emitter.on('message', ({ text }) => {
+  console.log(text)
+})
+
+emitter.on('count', value => {
+  console.log(value)
+})
+```
+
+For events whose payload is a tuple, the listener receives multiple arguments.
+
+```ts
+emitter.on('data', (name, value) => {
+  console.log(name, value)
+})
+```
+
+For events declared as `void`, the listener does not require a payload.
+
+```ts
+emitter.on('ready', () => {
+  console.log('Ready')
+})
+```
+
+### Typed event emission
+
+The same event map validates arguments passed to `.emit()`.
+
+```ts
+emitter.emit('message', {
+  text: 'Hello'
+})
+
+emitter.emit('count', 42)
+
+emitter.emit('data', 'temperature', 25)
+
+emitter.emit('ready')
+```
+
+Invalid event names or payload types are rejected by TypeScript.
+
+### Typed wildcard listeners
+
+Wildcard listeners can observe all events while preserving their event-specific types.
+
+```ts
+emitter.on('*', (event, ...args) => {
+  console.log('Event:', event)
+  console.log('Payload:', args)
+})
+```
+
+### Typed waitFor
+
+The return type of `waitFor()` is inferred from the event map.
+
+```ts
+const message = await emitter.waitFor('message')
+// { text: string }
+
+const count = await emitter.waitFor('count')
+// number
+
+const data = await emitter.waitFor('data')
+// [string, number]
+
+const ready = await emitter.waitFor('ready')
+// undefined
+```
+
+## API reference
+
+### `useEventEmitter`
+
+Creates and returns a new `EventEmitter` instance.
+
+```ts
+function useEventEmitter<
+  Events extends EventMap = Record<string, unknown>
+>(
+  maxListeners?: number
+): EventEmitter<Events>
+```
+
+| Parameter | Description |
+| --- | --- |
+| `maxListeners` | Maximum listeners per event before a warning is displayed. Defaults to `10`. Use `0` to disable warnings. |
+
+### `EventEmitter`
+
+You can also instantiate the class directly.
+
+```ts
+new EventEmitter<Events>(maxListeners?)
+```
+
+### Methods
+
+| Method | Description | Returns |
+| --- | --- | --- |
+| `on(event, listener, options?)` | Registers a listener. | `this` |
+| `once(event, listener, options?)` | Registers a listener that executes once. | `this` |
+| `off(event, listener)` | Removes matching listener registrations. | `this` |
+| `emit(event, ...args)` | Emits an event with arguments. | `boolean` |
+| `waitFor(event, options?)` | Waits for the next event occurrence. | `Promise` |
+| `remove(event)` | Removes all listeners for one event. | `this` |
+| `removeAllListeners(event?)` | Removes listeners for one event or all events. | `this` |
+| `listenerCount(event)` | Returns the number of listeners for an event. | `number` |
+| `eventNames()` | Returns registered event names. | `Array` |
+| `clear()` | Removes all listeners. | `this` |
+| `setMaxListeners(max)` | Changes the listener warning threshold. | `this` |
+
+### Listener options
+
+The third argument of `.on()` and `.once()` accepts:
+
+```ts
+interface EventListenerOptions {
+  signal?: AbortSignal
+}
+```
+
+### waitFor options
+
+```ts
+interface WaitForOptions {
+  signal?: AbortSignal
+  timeout?: number
+}
+```
+
+### Event types
+
+```ts
+type EventMap = object
+
+type EventListener<T = unknown> =
+  T extends unknown[]
+    ? (...args: T) => void
+    : (data: T) => void
+
+type WaitForResult<T> =
+  T extends void
+    ? undefined
+    : T extends unknown[]
+      ? T extends [infer Only]
+        ? Only
+        : T
+      : T
+```
+
+## Related
+
+- [useState](/reference/hooks/use-state/)
+- [useDerived](/reference/hooks/use-derived/)
+- [useEffect](/reference/hooks/use-effect/)
+- [useReactive](/reference/hooks/use-reactive/)
+- [useIPC](/reference/hooks/use-ipc/)
+- [useThread](/reference/hooks/use-thread/)

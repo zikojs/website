@@ -6,6 +6,8 @@ sidebar:
   order: 0
 ---
 
+import { Aside, LinkCard, Card, CardGrid } from '@astrojs/starlight/components'
+
 `UIElement` is the fundamental building block of the ZikoJS UI system. It represents an individual DOM element and provides a unified interface for creating, composing, styling, and manipulating UI elements.
 
 It extends `UINode` and maintains a reference to its underlying DOM element. It also integrates with `UIStore` to manage its children as part of the ZikoJS UI structure.
@@ -34,9 +36,14 @@ const app = div(
 )
 ```
 
+<Aside type="tip" title="Prefer tags for everyday development">
+
 Use `UIElement` directly when you need lower-level control, need to wrap an existing DOM element, or are implementing custom DOM abstractions.
 
 For regular interface construction, prefer `tags`.
+
+See the [Tags API](../tags/) for more details.
+</Aside>
 
 ## Constructor
 
@@ -60,6 +67,8 @@ new UIElement({
 
 ### Creating an element
 
+Create a new element by providing its tag name:
+
 ```js
 const container = new UIElement({
   element: 'div'
@@ -76,9 +85,13 @@ const app = new UIElement({
 })
 ```
 
+This allows you to wrap an existing DOM element and work with it through the ZikoJS UI abstraction.
+
 ### Namespaces
 
 The `type` option determines the namespace used when creating an element from a tag name.
+
+For example, to create an SVG element:
 
 ```js
 const svg = new UIElement({
@@ -117,18 +130,50 @@ The properties are parsed during initialization and applied through the correspo
 
 ## Core API
 
-The `UIElement` API is organized into the following categories:
+The `UIElement` API is organized into several categories.
 
-| Category | Description |
-| --- | --- |
-| [Tags](../tags/) | Create UI elements declaratively using the `tags` API. |
-| [Properties](../uielement-properties/) | Access the underlying DOM element and UI structure. |
-| [Lifecycle](../uielement-lifecycle/) | Mount, unmount, destroy, and manage client-side behavior. |
-| [Composition](../uielement-composition/) | Add, insert, remove, and manage children. |
-| [Attributes](../uielement-attributes/) | Set, read, and remove DOM attributes. |
-| [Styling](../uielement-styling/) | Apply CSS styles and visibility changes. |
-| [Events](../uielement-events/) | Register, dispatch, and remove event listeners. |
-| [Querying](../uielement-querying/) | Search and traverse managed UI children. |
+<CardGrid stagger>
+  <LinkCard
+    title="Properties"
+    href="../uielement-properties/"
+    description="Access the underlying DOM element and UI structure."
+  />
+  <LinkCard
+    title="Lifecycle"
+    href="../uielement-lifecycle/"
+    description="Mount, unmount, destroy, and manage client-side behavior."
+  />
+  <LinkCard
+    title="Composition"
+    href="../uielement-composition/"
+    description="Add, insert, remove, and manage children."
+  />
+  <LinkCard
+    title="Attributes"
+    href="../uielement-attributes/"
+    description="Set, read, and remove DOM attributes."
+  />
+  <LinkCard
+    title="Styling"
+    href="../uielement-styling/"
+    description="Apply CSS styles and visibility changes."
+  />
+  <LinkCard
+    title="Events"
+    href="../uielement-events/"
+    description="Register, dispatch, and remove event listeners."
+  />
+  <LinkCard
+    title="Querying"
+    href="../uielement-querying/"
+    description="Search and traverse managed UI children."
+  />
+  <LinkCard
+    title="Tags"
+    href="../tags/"
+    description="Create UI elements declaratively using the tags API."
+  />
+</CardGrid>
 
 ## A complete example
 
